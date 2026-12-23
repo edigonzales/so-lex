@@ -1,0 +1,408 @@
+INTERLIS 2.4;
+
+!! so-lex | Arbeitsentwurf, keine amtliche Publikation
+MODEL SO_AGI_Legal_20261222 (de)
+AT "https://so.ch"
+VERSION "2026-12-22" =
+  IMPORTS ObjectPool_V1_0;
+
+  DOMAIN
+    Kennung = TEXT*200;
+    Entscheidart = (RRB, Beschwerdeentscheid, Gerichtsentscheid, SonstigerEntscheid);
+    Normtyp = (Paragraph, Artikel);
+
+  TOPIC Core =
+    OID AS INTERLIS.UUIDOID;
+
+    !! Dauerhafte Identitaet, unabhaengig von Ausgabe und Dateiformat.
+    CLASS Informationsobjekt =
+      Schluessel : MANDATORY Kennung;
+      Titel : MANDATORY TEXT;
+      UNIQUE Schluessel;
+    END Informationsobjekt;
+
+    !! Auch ein Entscheid hat mindestens eine Fassung.
+    CLASS Fassung =
+      Versionskennung : Kennung;
+      Titel : MANDATORY TEXT;
+      Kurzbezeichnung : Kennung;
+      GueltigAb : INTERLIS.XMLDate;
+      GueltigBisExklusiv : INTERLIS.XMLDate;
+      MANDATORY CONSTRAINT NOT (DEFINED(GueltigBisExklusiv)) OR
+        (DEFINED(GueltigAb) AND GueltigAb < GueltigBisExklusiv);
+    END Fassung;
+
+    ASSOCIATION ObjektFassung =
+      Objekt -- {1} Informationsobjekt;
+      Fassungen -- {1..*} Fassung;
+    END ObjektFassung;
+
+    CLASS Quelldokument =
+      Adresse : MANDATORY INTERLIS.URI;
+      Format : MANDATORY TEXT*100;
+      Rolle : MANDATORY (Haupttext, Einzelanhang, Anhangsammlung, Gesamtausgabe, Metadaten, Sonstiges);
+      Bezeichnung : TEXT;
+      Sprache : MANDATORY TEXT*10;
+      Abrufdatum : MANDATORY INTERLIS.XMLDate;
+      SHA256 : MANDATORY TEXT*64;
+    END Quelldokument;
+
+    ASSOCIATION FassungDokument =
+      Dokumentfassung -- {1} Fassung;
+      Dokumente -- {1..*} Quelldokument;
+    END FassungDokument;
+    CONSTRAINTS OF Fassung =
+      MANDATORY CONSTRAINT GenauEinHaupttext:
+        INTERLIS.objectCount(ObjectPool_V1_0.filter(Dokumente, "Rolle == #Haupttext")) == 1;
+    END;
+  END Core;
+
+  TOPIC Legislation =
+    OID AS INTERLIS.UUIDOID;
+    DEPENDS ON Core;
+
+    CLASS Erlass =
+      Sammlung : MANDATORY TEXT*60;
+      Nummer : MANDATORY TEXT*100;
+      Kurzbezeichnung : Kennung;
+      Erlassdatum : MANDATORY INTERLIS.XMLDate;
+      Inkrafttreten : MANDATORY INTERLIS.XMLDate;
+      AufgehobenAb : INTERLIS.XMLDate;
+      MANDATORY CONSTRAINT NOT (DEFINED(AufgehobenAb)) OR Inkrafttreten < AufgehobenAb;
+      UNIQUE Sammlung, Nummer;
+    END Erlass;
+
+    ASSOCIATION ErlassObjekt =
+      Stamm (EXTERNAL) -- {1} SO_AGI_Legal_20261222.Core.Informationsobjekt;
+      Erlassdaten -- {0..1} Erlass;
+    END ErlassObjekt;
+
+  END Legislation;
+
+  TOPIC Decisions =
+    OID AS INTERLIS.UUIDOID;
+    DEPENDS ON Core;
+
+    CLASS Entscheid =
+      Art : MANDATORY Entscheidart;
+      !! Kein UNIQUE Art, Geschaeftsnummer. Bei Beschwerdeentscheiden
+      !! ist die Eindeutigkeit der Geschaeftsnummer noch offen.
+      Geschaeftsnummer : MANDATORY TEXT*150;
+      Entscheiddatum : MANDATORY INTERLIS.XMLDate;
+      Instanz : Kennung;
+      Federfuehrung : TEXT*200;
+    END Entscheid;
+
+    ASSOCIATION EntscheidObjekt =
+      Entscheidstamm (EXTERNAL) -- {1} SO_AGI_Legal_20261222.Core.Informationsobjekt;
+      Entscheiddaten -- {0..1} Entscheid;
+    END EntscheidObjekt;
+  END Decisions;
+
+  TOPIC Structure =
+    OID AS INTERLIS.UUIDOID;
+    DEPENDS ON Core;
+
+    CLASS Gliederungselement =
+      Art : MANDATORY (Dokument, Teil, Kapitel, Abschnitt, Artikel,
+        Paragraph, Absatz, Buchstabe, Ziffer, Erwaegung, Anhang, Tabelle,
+        Abbildung, Fussnote, Sonstiges);
+      !! Die Kennung gilt nur innerhalb des zugeordneten Quelldokuments.
+      Quellschluessel : Kennung;
+      !! Nur bei expliziter Quellenangabe, keine Ableitung aus Auslassungen.
+      Aufgehoben : BOOLEAN;
+      Nummer : TEXT*100;
+      Titel : TEXT;
+      Pfad : MANDATORY TEXT*500;
+      !! Direkte Kinder und Textabschnitte desselben Elements teilen sich
+      !! die lueckenlose Reihenfolge ab 1. Klassenuebergreifend im Import pruefen.
+      Position : MANDATORY 1 .. 9999999;
+      Abschnittsrolle : (Ausgangslage, Sachverhalt, Eintreten, Parteivorbringen,
+        VorbringenVorinstanz, Rechtsgrundlage, Wuerdigung, Kostenfolgen, Dispositiv, Rechtsmittel);
+    END Gliederungselement;
+
+    ASSOCIATION DokumentGliederung =
+      Quelle (EXTERNAL) -- {1} SO_AGI_Legal_20261222.Core.Quelldokument;
+      Elemente -- {0..*} Gliederungselement;
+    END DokumentGliederung;
+
+    ASSOCIATION Hierarchie =
+      Elternteil -- {0..1} Gliederungselement;
+      Kinder -- {0..*} Gliederungselement;
+    END Hierarchie;
+
+    CONSTRAINTS OF Gliederungselement =
+      UNIQUE Quelle, Pfad;
+    END;
+
+    !! Nur Elemente der Art Anhang. Beide Seiten gehoeren zur selben Fassung.
+    !! Eine Sammeldatei darf mehrere Anhaenge enthalten.
+    ASSOCIATION AnhangDokument =
+      Anhangstelle -- {0..*} Gliederungselement;
+      Anhangdatei (EXTERNAL) -- {0..1} SO_AGI_Legal_20261222.Core.Quelldokument;
+    END AnhangDokument;
+
+    CLASS Textabschnitt =
+      !! Dieselbe Positionsfolge wie die Kindelemente, einschliesslich Nachtext.
+      Position : MANDATORY 1 .. 9999999;
+      Inhalt : MANDATORY MTEXT;
+      SeiteVon : 1 .. 999999;
+      SeiteBis : 1 .. 999999;
+      MANDATORY CONSTRAINT DEFINED(SeiteVon) == DEFINED(SeiteBis);
+      MANDATORY CONSTRAINT NOT (DEFINED(SeiteVon)) OR SeiteVon <= SeiteBis;
+    END Textabschnitt;
+
+    ASSOCIATION ElementText =
+      Element -- {1} Gliederungselement;
+      Absaetze -- {0..*} Textabschnitt;
+    END ElementText;
+
+    !! Unicode-Codepunkte, nullbasiert, Ende exklusiv im unveraenderten Inhalt.
+    CLASS Fundstelle =
+      Beginn : MANDATORY 0 .. 99999999;
+      EndeExklusiv : MANDATORY 1 .. 99999999;
+      Wortlaut : MANDATORY MTEXT;
+      SeiteVon : 1 .. 999999;
+      SeiteBis : 1 .. 999999;
+      MANDATORY CONSTRAINT DEFINED(SeiteVon) == DEFINED(SeiteBis);
+      MANDATORY CONSTRAINT NOT (DEFINED(SeiteVon)) OR SeiteVon <= SeiteBis;
+      MANDATORY CONSTRAINT Beginn < EndeExklusiv;
+    END Fundstelle;
+
+    ASSOCIATION TextFundstelle =
+      Textquelle -- {1} Textabschnitt;
+      Belege -- {0..*} Fundstelle;
+    END TextFundstelle;
+    CONSTRAINTS OF Fundstelle =
+      UNIQUE Textquelle, Beginn, EndeExklusiv;
+    END;
+
+    CLASS Seitenbereich =
+      Seite : MANDATORY 1 .. 999999;
+      Beginn : MANDATORY 0 .. 99999999;
+      EndeExklusiv : MANDATORY 1 .. 99999999;
+      MANDATORY CONSTRAINT Beginn < EndeExklusiv;
+    END Seitenbereich;
+
+    ASSOCIATION TextSeitenbereich =
+      Abschnitt -- {1} Textabschnitt;
+      Seitenbereiche -- {0..*} Seitenbereich;
+    END TextSeitenbereich;
+
+    CLASS Seitenhinweis =
+      Seite : MANDATORY 1 .. 999999;
+      Art : MANDATORY (KeinText, WenigText, Ersatzzeichen);
+    END Seitenhinweis;
+
+    ASSOCIATION DokumentHinweis =
+      Quelle (EXTERNAL) -- {1} SO_AGI_Legal_20261222.Core.Quelldokument;
+      Hinweise -- {0..*} Seitenhinweis;
+    END DokumentHinweis;
+
+    CONSTRAINTS OF Seitenhinweis =
+      UNIQUE Quelle, Seite, Art;
+    END;
+
+    !! Beleg des Fussnotenzeichens und sein Ziel im selben Quelldokument.
+    ASSOCIATION Fussnotenbezug =
+      Zeichen -- {0..*} Fundstelle;
+      Fussnotentext -- {0..1} Gliederungselement;
+    END Fussnotenbezug;
+  END Structure;
+
+  TOPIC Citations =
+    OID AS INTERLIS.UUIDOID;
+    DEPENDS ON Structure;
+
+    !! Quellangaben, keine berechneten Ziele. Sammelzitate teilen die Fundstelle.
+    CLASS Verweis =
+      Art : MANDATORY (Norm, Erlass, Entscheid, PublizierterEntscheid, Gliederungsstelle);
+      Normart : Normtyp;
+      Normnummer : TEXT*100;
+      NormnummerBis : TEXT*100;
+      ZitiertesKuerzel : Kennung;
+      Folge : (EineFolgende, MehrereFolgende);
+      Sammlung : TEXT*60;
+      Erlassnummer : TEXT*100;
+      DefiniertesKuerzel : Kennung;
+      Fassungshinweis : (Alt, Neu, Jahresangabe, Stichtag, Unklar);
+      ZitiertesJahr : 1000 .. 2999;
+      ZitierterStand : INTERLIS.XMLDate;
+      ZitierteEntscheidart : Entscheidart;
+      Geschaeftsnummer : TEXT*150;
+      ZitierteInstanz : Kennung;
+      Entscheidsammlung : TEXT*60;
+      Band : TEXT*20;
+      Abteilung : TEXT*20;
+      Publikationsseite : 1 .. 999999;
+      Publikationsjahr : 1000 .. 2999;
+      Publikationsnummer : TEXT*100;
+      Gliederungsnummer : TEXT*100;
+      GliederungsnummerBis : TEXT*100;
+      Zitierform : (Ziffer, Erwaegung);
+      Dokumentbezug : (EigenesDokument, AnderesDokument, Unklar);
+
+      MANDATORY CONSTRAINT (Art == #Norm) == DEFINED(Normart);
+      MANDATORY CONSTRAINT (Art == #Norm) == DEFINED(Normnummer);
+      MANDATORY CONSTRAINT (Art == #Norm) OR NOT (DEFINED(NormnummerBis) OR DEFINED(ZitiertesKuerzel));
+      MANDATORY CONSTRAINT NOT (DEFINED(Folge)) OR
+        ((Art == #Norm OR Art == #Gliederungsstelle) AND
+         NOT (DEFINED(NormnummerBis) OR DEFINED(GliederungsnummerBis)));
+      MANDATORY CONSTRAINT (Art == #Erlass) == DEFINED(Sammlung);
+      MANDATORY CONSTRAINT (Art == #Erlass) == DEFINED(Erlassnummer);
+      MANDATORY CONSTRAINT (Art == #Erlass) OR NOT (DEFINED(DefiniertesKuerzel));
+      MANDATORY CONSTRAINT NOT (DEFINED(Fassungshinweis)) OR Art == #Norm OR Art == #Erlass;
+      MANDATORY CONSTRAINT DEFINED(ZitiertesJahr) ==
+        (DEFINED(Fassungshinweis) AND Fassungshinweis == #Jahresangabe);
+      MANDATORY CONSTRAINT DEFINED(ZitierterStand) ==
+        (DEFINED(Fassungshinweis) AND Fassungshinweis == #Stichtag);
+      MANDATORY CONSTRAINT (Art == #Entscheid) == DEFINED(ZitierteEntscheidart);
+      MANDATORY CONSTRAINT (Art == #Entscheid) == DEFINED(Geschaeftsnummer);
+      MANDATORY CONSTRAINT Art == #Entscheid OR NOT (DEFINED(ZitierteInstanz));
+      MANDATORY CONSTRAINT (Art == #PublizierterEntscheid) == DEFINED(Entscheidsammlung);
+      MANDATORY CONSTRAINT DEFINED(Band) == DEFINED(Abteilung);
+      MANDATORY CONSTRAINT DEFINED(Band) == DEFINED(Publikationsseite);
+      MANDATORY CONSTRAINT DEFINED(Publikationsjahr) == DEFINED(Publikationsnummer);
+      MANDATORY CONSTRAINT DEFINED(Band) == (DEFINED(Entscheidsammlung) AND Entscheidsammlung == "BGE");
+      MANDATORY CONSTRAINT DEFINED(Publikationsjahr) ==
+        (DEFINED(Entscheidsammlung) AND Entscheidsammlung <> "BGE");
+      MANDATORY CONSTRAINT (Art == #Gliederungsstelle) == DEFINED(Gliederungsnummer);
+      MANDATORY CONSTRAINT (Art == #Gliederungsstelle) == DEFINED(Dokumentbezug);
+      MANDATORY CONSTRAINT Art == #Gliederungsstelle OR NOT (DEFINED(GliederungsnummerBis) OR DEFINED(Zitierform));
+    END Verweis;
+
+    ASSOCIATION Zitatbeleg =
+      Zitatstelle (EXTERNAL) -- {1} SO_AGI_Legal_20261222.Structure.Fundstelle;
+      Verweise -- {0..*} Verweis;
+    END Zitatbeleg;
+
+    ASSOCIATION Definition =
+      Definitionsstelle (EXTERNAL) -- {0..1} SO_AGI_Legal_20261222.Structure.Fundstelle;
+      Definitionen -- {0..*} Verweis;
+    END Definition;
+
+    ASSOCIATION NormErlassangabe =
+      Erlassangabe -- {0..1} Verweis;
+      Normverweise -- {0..*} Verweis;
+    END NormErlassangabe;
+
+    ASSOCIATION Entscheidbezug =
+      Bezugsentscheid -- {0..1} Verweis;
+      Gliederungsverweise -- {0..*} Verweis;
+    END Entscheidbezug;
+
+    CONSTRAINTS OF Verweis =
+      MANDATORY CONSTRAINT DEFINED(DefiniertesKuerzel) == DEFINED(Definitionsstelle);
+      MANDATORY CONSTRAINT NOT (DEFINED(Erlassangabe)) OR
+        (Art == #Norm AND Erlassangabe->Art == #Erlass);
+      MANDATORY CONSTRAINT NOT (DEFINED(Bezugsentscheid)) OR
+        (Art == #Gliederungsstelle AND Dokumentbezug == #AnderesDokument AND
+          (Bezugsentscheid->Art == #Entscheid OR Bezugsentscheid->Art == #PublizierterEntscheid));
+    END;
+
+    CLASS Normteil =
+      Position : MANDATORY 1 .. 99;
+      Art : MANDATORY (Absatz, Buchstabe, Ziffer);
+      Nummer : MANDATORY TEXT*100;
+      NummerBis : TEXT*100;
+    END Normteil;
+
+    ASSOCIATION Normgliederung =
+      Normverweis -- {1} Verweis;
+      Normteile -- {0..*} Normteil;
+    END Normgliederung;
+
+    CONSTRAINTS OF Normteil =
+      UNIQUE Normverweis, Position;
+      MANDATORY CONSTRAINT Normverweis->Art == #Norm;
+    END;
+  END Citations;
+
+  TOPIC Register =
+    OID AS INTERLIS.UUIDOID;
+
+    CLASS Kuerzelregel =
+      Kuerzel : MANDATORY Kennung;
+      Normart : MANDATORY Normtyp;
+      Sammlung : MANDATORY TEXT*60;
+      Erlassnummer : MANDATORY TEXT*100;
+      Beleganforderung : MANDATORY (Registereintrag, AmtlicheKurzbezeichnung, DefinitionImDokument);
+      GueltigAb : INTERLIS.XMLDate;
+      GueltigBisExklusiv : INTERLIS.XMLDate;
+      MANDATORY CONSTRAINT NOT (DEFINED(GueltigAb) AND DEFINED(GueltigBisExklusiv))
+        OR GueltigAb < GueltigBisExklusiv;
+    END Kuerzelregel;
+
+    CLASS Federfuehrungskuerzel =
+      Kuerzel : MANDATORY TEXT*20;
+      Bezeichnung : MANDATORY TEXT*200;
+      UNIQUE Kuerzel;
+    END Federfuehrungskuerzel;
+  END Register;
+
+  TOPIC Links =
+    OID AS INTERLIS.UUIDOID;
+    DEPENDS ON Core, Structure, Citations, Register;
+
+    CLASS Aufloesung =
+      Status : MANDATORY (Aufgeloest, TeilweiseAufgeloest, Mehrdeutig, KeinTreffer, Offen);
+      Grund : TEXT*100;
+      MANDATORY CONSTRAINT (Status <> #Aufgeloest) == DEFINED(Grund);
+    END Aufloesung;
+
+    ASSOCIATION Verweisergebnis =
+      Ausgangsverweis (EXTERNAL) -- {1} SO_AGI_Legal_20261222.Citations.Verweis;
+      Ergebnis -- {0..1} Aufloesung;
+    END Verweisergebnis;
+
+    CLASS Verweisziel =
+      Zuordnungsregel : MANDATORY TEXT*100;
+      Fassungsbezug : (ExplizitZitiert, AmEntscheiddatum);
+    END Verweisziel;
+
+    ASSOCIATION Zielzuordnung =
+      AufloesungRef -- {1} Aufloesung;
+      Ziele -- {0..*} Verweisziel;
+    END Zielzuordnung;
+
+    ASSOCIATION Zielobjekt =
+      ReferenziertesObjekt (EXTERNAL) -- {1} SO_AGI_Legal_20261222.Core.Informationsobjekt;
+      EingehendeZiele -- {0..*} Verweisziel;
+    END Zielobjekt;
+
+    ASSOCIATION Zielfassung =
+      ReferenzierteFassung (EXTERNAL) -- {0..1} SO_AGI_Legal_20261222.Core.Fassung;
+      Fassungsziele -- {0..*} Verweisziel;
+    END Zielfassung;
+
+    ASSOCIATION Zielelement =
+      ReferenziertesElement (EXTERNAL) -- {0..1} SO_AGI_Legal_20261222.Structure.Gliederungselement;
+      Elementziele -- {0..*} Verweisziel;
+    END Zielelement;
+
+    ASSOCIATION Regelbezug =
+      VerwendeteRegel (EXTERNAL) -- {0..1} SO_AGI_Legal_20261222.Register.Kuerzelregel;
+      Regelziele -- {0..*} Verweisziel;
+    END Regelbezug;
+
+    ASSOCIATION Zuordnungsbeleg =
+      Belegziel -- {0..*} Verweisziel;
+      Belegstelle (EXTERNAL) -- {0..*} SO_AGI_Legal_20261222.Structure.Fundstelle;
+    END Zuordnungsbeleg;
+
+    ASSOCIATION Fassungsbeleg =
+      BelegtesZiel -- {0..*} Verweisziel;
+      Belegfassung (EXTERNAL) -- {0..*} SO_AGI_Legal_20261222.Core.Fassung;
+    END Fassungsbeleg;
+
+    CONSTRAINTS OF Verweisziel =
+      MANDATORY CONSTRAINT DEFINED(ReferenzierteFassung) == DEFINED(Fassungsbezug);
+      MANDATORY CONSTRAINT NOT (DEFINED(ReferenziertesElement)) OR DEFINED(ReferenzierteFassung);
+    END;
+
+    CONSTRAINTS OF Aufloesung =
+      MANDATORY CONSTRAINT (Status == #Aufgeloest OR Status == #TeilweiseAufgeloest)
+        == (INTERLIS.objectCount(Ziele) > 0);
+    END;
+  END Links;
+END SO_AGI_Legal_20261222.

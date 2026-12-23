@@ -1,0 +1,109 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<ili:transfer xmlns:ili="http://www.interlis.ch/xtf/2.4/INTERLIS" xmlns="http://www.interlis.ch/xtf/2.4/SO_AGI_Legal_20261222">
+  <ili:headersection>
+    <ili:models>
+      <ili:model>SO_AGI_Legal_20261222</ili:model>
+    </ili:models>
+    <ili:sender>SO-LEX M1 synthetic</ili:sender>
+  </ili:headersection>
+  <ili:datasection>
+    <Core ili:bid="00000000-0000-4000-8000-000000000500">
+      <Informationsobjekt ili:tid="00000000-0000-4000-8000-000000000501">
+        <Schluessel>RRB:2024/9002</Schluessel>
+        <Titel>Testbeschluss 2</Titel>
+      </Informationsobjekt>
+      <Fassung ili:tid="00000000-0000-4000-8000-000000000502">
+        <Titel>Testbeschluss 2</Titel>
+        <Objekt ili:ref="00000000-0000-4000-8000-000000000501" />
+      </Fassung>
+      <Quelldokument ili:tid="00000000-0000-4000-8000-000000000503">
+        <Adresse>https://example.invalid/503</Adresse>
+        <Format>application/pdf</Format>
+        <Rolle>Haupttext</Rolle>
+        <Bezeichnung>Haupttext</Bezeichnung>
+        <Sprache>de</Sprache>
+        <Abrufdatum>2026-12-22</Abrufdatum>
+        <SHA256>18ee05ceda752954d26789d03d68bb74b4d9b057134f4bdd5c5968454b734c7a</SHA256>
+        <Dokumentfassung ili:ref="00000000-0000-4000-8000-000000000502" />
+      </Quelldokument>
+      <Quelldokument ili:tid="00000000-0000-4000-8000-000000000504">
+        <Adresse>https://example.invalid/504</Adresse>
+        <Format>text/html</Format>
+        <Rolle>Metadaten</Rolle>
+        <Bezeichnung>Metadaten</Bezeichnung>
+        <Sprache>de</Sprache>
+        <Abrufdatum>2026-12-22</Abrufdatum>
+        <SHA256>5473e5d02ebd5ea524dc314086d5af15e0015f243137a6d2d03e862938d8f1fd</SHA256>
+        <Dokumentfassung ili:ref="00000000-0000-4000-8000-000000000502" />
+      </Quelldokument>
+    </Core>
+    <Decisions ili:bid="00000000-0000-4000-8000-000000000505">
+      <Entscheid ili:tid="00000000-0000-4000-8000-000000000506">
+        <Art>RRB</Art>
+        <Geschaeftsnummer>2024/9002</Geschaeftsnummer>
+        <Entscheiddatum>2024-10-01</Entscheiddatum>
+        <Instanz>Regierungsrat</Instanz>
+        <Federfuehrung>Bau- und Justizdepartement</Federfuehrung>
+        <Entscheidstamm ili:ref="00000000-0000-4000-8000-000000000501" />
+      </Entscheid>
+    </Decisions>
+    <Structure ili:bid="00000000-0000-4000-8000-000000000507">
+      <Gliederungselement ili:tid="00000000-0000-4000-8000-000000000508">
+        <Art>Ziffer</Art>
+        <Nummer>3</Nummer>
+        <Pfad>1</Pfad>
+        <Position>1</Position>
+        <Abschnittsrolle>Wuerdigung</Abschnittsrolle>
+        <Quelle ili:ref="00000000-0000-4000-8000-000000000503" />
+      </Gliederungselement>
+      <Textabschnitt ili:tid="00000000-0000-4000-8000-000000000509">
+        <Position>1</Position>
+        <Inhalt>Gemäss § 18 TGX (BGS 999.99).</Inhalt>
+        <SeiteVon>1</SeiteVon>
+        <SeiteBis>1</SeiteBis>
+        <Element ili:ref="00000000-0000-4000-8000-000000000508" />
+      </Textabschnitt>
+      <Fundstelle ili:tid="00000000-0000-4000-8000-000000000510">
+        <Beginn>7</Beginn>
+        <EndeExklusiv>15</EndeExklusiv>
+        <Wortlaut>§ 18 TGX</Wortlaut>
+        <SeiteVon>1</SeiteVon>
+        <SeiteBis>1</SeiteBis>
+        <Textquelle ili:ref="00000000-0000-4000-8000-000000000509" />
+      </Fundstelle>
+      <Fundstelle ili:tid="00000000-0000-4000-8000-000000000516">
+        <Beginn>17</Beginn>
+        <EndeExklusiv>27</EndeExklusiv>
+        <Wortlaut>BGS 999.99</Wortlaut>
+        <SeiteVon>1</SeiteVon>
+        <SeiteBis>1</SeiteBis>
+        <Textquelle ili:ref="00000000-0000-4000-8000-000000000509" />
+      </Fundstelle>
+      <Seitenbereich ili:tid="00000000-0000-4000-8000-000000000511">
+        <Seite>1</Seite>
+        <Beginn>0</Beginn>
+        <EndeExklusiv>29</EndeExklusiv>
+        <Abschnitt ili:ref="00000000-0000-4000-8000-000000000509" />
+      </Seitenbereich>
+      <Seitenhinweis ili:tid="00000000-0000-4000-8000-000000000512">
+        <Seite>1</Seite>
+        <Art>WenigText</Art>
+        <Quelle ili:ref="00000000-0000-4000-8000-000000000503" />
+      </Seitenhinweis>
+      <Seitenhinweis ili:tid="00000000-0000-4000-8000-000000000513">
+        <Seite>1</Seite>
+        <Art>Ersatzzeichen</Art>
+        <Quelle ili:ref="00000000-0000-4000-8000-000000000503" />
+      </Seitenhinweis>
+    </Structure>
+    <Citations ili:bid="00000000-0000-4000-8000-000000000514">
+      <Verweis ili:tid="00000000-0000-4000-8000-000000000515">
+        <Art>Norm</Art>
+        <Normart>Paragraph</Normart>
+        <Normnummer>18</Normnummer>
+        <ZitiertesKuerzel>TGX</ZitiertesKuerzel>
+        <Zitatstelle ili:ref="00000000-0000-4000-8000-000000000510" />
+      </Verweis>
+    </Citations>
+  </ili:datasection>
+</ili:transfer>
