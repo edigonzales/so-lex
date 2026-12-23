@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "runtime": { "workRoot": "work", "reportRoot": "reports" },
+  "logging": { "level": "INFO", "format": "text", "eventFile": true },
+  "secrets": { "pass": { "environment": "M1_PASS" } },
+  "taskConfig": {
+    "m1": {
+      "jdbcUrl": "jdbc:postgresql://127.0.0.1:5432/m1",
+      "user": "postgres",
+      "passwordSecret": "pass"
+    }
+  }
+}
