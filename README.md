@@ -5,6 +5,10 @@ Bestimmungen der Bereinigten Gesetzessammlung (BGS). Der erste technische
 Schritt M1 prüft das [INTERLIS-Modell](model/SO_AGI_Legal_20261222.ili)
 und den vollständigen Austausch eines Erlasses mit synthetischen Daten.
 
+Der gesamte Integrationstest liegt unter [tests/m1](tests/m1/).
+Der Job deklariert alle 23 Tasks und ihre Abhängigkeiten explizit.
+Das Verzeichnis `gretl/` bleibt für spätere Betriebsjobs reserviert.
+
 ## M1 ausführen
 
 Voraussetzungen sind JDK 25, Bash, OpenSSL, Docker mit Unterstützung für
@@ -17,31 +21,31 @@ ili2pg 5.5.1, ilivalidator 1.15.0 und iox-ili 1.24.4.
 ```sh
 export GRETL_HOME=/pfad/zu/gretl-runtime/gretl-cli/build/install/gretl-runtime
 ./gradlew clean test
-./gretl/verify.sh
+./tests/m1/verify.sh
 ```
 
 Gradle prüft den Projektaufbau. Die fünf Teilprojekte `rrb-import`,
 `bgs-import`, `search`, `mcp` und `gretl-tasks` sind für die nächsten
 Schritte vorbereitet und enthalten noch keinen Java-Code.
 
-[verify.sh](gretl/verify.sh) kompiliert das Modell, führt die
-[Modellprüfungen](gretl/ModelChecks.java) aus und startet den
-[GRETL-Job](gretl/job.groovy) mit einer temporären Datenbank
+[verify.sh](tests/m1/verify.sh) kompiliert das Modell, führt die
+[Modellprüfungen](tests/m1/ModelChecks.java) aus und startet den
+[GRETL-Job](tests/m1/job.groovy) mit einer temporären Datenbank
 (`postgis/postgis:18-3.6`, zufälliger Port auf 127.0.0.1). Der Container
 wird nach dem Lauf entfernt. Unter `build/m1.*/` bleiben `model.log`,
 `job.log`, die GRETL-Berichte und der Gesamttransfer `all.xtf` verfügbar.
-Die [Beispiele](gretl/testdata/) verwenden fiktive Texte, Nummern, Adressen,
+Die [Beispiele](tests/m1/testdata/) verwenden fiktive Texte, Nummern, Adressen,
 UUIDs und Prüfsummen. Es werden keine Originaldokumente abgerufen.
 
 ### Mit eigener Prüfdatenbank
 
 Eine separate PostgreSQL-Datenbank mit PostGIS und der Erweiterung
-`uuid-ossp` im Schema `public` bereitstellen. Die [Beispielkonfiguration](gretl/runtime.example.json)
+`uuid-ossp` im Schema `public` bereitstellen. Die [Beispielkonfiguration](tests/m1/runtime.example.json)
 als `build/runtime.json` kopieren und die Verbindung im Alias `m1` anpassen.
 Das Passwort über die Umgebungsvariable `M1_PASS` übergeben.
 
 ```sh
-"$GRETL_HOME/bin/gretl" run gretl/job.groovy --config build/runtime.json \
+"$GRETL_HOME/bin/gretl" run tests/m1/job.groovy --config build/runtime.json \
   --param dbSchema=m1_beispiel --param transfer="$PWD/build/gesamt.xtf"
 ```
 
@@ -56,7 +60,7 @@ Ein BGS-Dataset enthält beide Fassungen. Jeder RRB bildet ein eigenes Dataset.
 Das Register enthält die Erlassregel für TGX und das Departementskürzel BJD.
 GRETL legt mit `Ili2pgImport` einmalig das Dataset `links` mit einem leeren
 Basket an. Die vier übrigen Datasets lädt `Ili2pgReplace`. Die Zitate gehören
-zum jeweiligen RRB. Der [SQL-Testlinker](gretl/sql/link/resolve.sql) bestimmt
+zum jeweiligen RRB. Der [SQL-Testlinker](tests/m1/sql/link/resolve.sql) bestimmt
 für § 18 TGX die am Entscheiddatum gültige Fassung mit exklusiver Obergrenze.
 
 | Synthetischer RRB | Stichtag | Fassung | Vorher | Nach Korrektur und Wiederholung |
@@ -67,7 +71,7 @@ für § 18 TGX die am Entscheiddatum gültige Fassung mit exklusiver Obergrenze.
 Vor jedem Ersetzen leert der Job die berechneten Beziehungen. Der Links-Basket
 bleibt erhalten. Die korrigierte Lieferung enthält den ganzen Erlass mit
 neuer UUID für die geänderte Quelle, das Element und den Text. Die Fassungs-UUIDs
-bleiben stabil. Die [Prüfungen](gretl/sql/checks/) vergleichen die RRB und das
+bleiben stabil. Die [Prüfungen](tests/m1/sql/checks/) vergleichen die RRB und das
 Register einschliesslich interner Schlüssel, prüfen den Wortlaut anhand der
 Zeichenpositionen und vertauschen zur Gegenprobe beide Zielpaare in einer
 Untertransaktion. Eine zweite Gegenprobe vertauscht die Belegstellen der
@@ -110,7 +114,7 @@ vollständige Fassungsfolgen, Text- und Seitenpositionen, Hierarchien und
 die gemeinsame Reihenfolge von Text und Gliederung prüfen. Der Testlinker
 deckt nur den eindeutigen Beispielsfall ab. Mehrdeutigkeiten, weitere
 Zitierarten und die fachliche Auswahl von Belegen folgen beim Ausbau des
-SQL-Linkers. Die [zusätzlichen Belege](gretl/sql/checks/evidence.sql)
+SQL-Linkers. Die [zusätzlichen Belege](tests/m1/sql/checks/evidence.sql)
 dienen hier der Prüfung beider n:m-Assoziationen.
 
 ## Fremdkomponenten

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/../.."
 : "${GRETL_HOME:?Set GRETL_HOME to the installed gretl-runtime directory}"
 gretl="$GRETL_HOME/bin/gretl"
 lib="$GRETL_HOME/lib/*"
@@ -10,7 +10,7 @@ mkdir -p build
 out=$(mktemp -d "$PWD/build/m1.XXXXXX")
 echo "M1 reports and transfer: $out"
 java -cp "$lib" ch.interlis.ili2c.Main --ilidirs model model/SO_AGI_Legal_20261222.ili
-java -cp "$lib" gretl/ModelChecks.java > "$out/model.log" 2>&1 || {
+java -cp "$lib" tests/m1/ModelChecks.java > "$out/model.log" 2>&1 || {
     tail -15 "$out/model.log" >&2
     exit 1
 }
@@ -28,8 +28,8 @@ done
 docker exec "$container" psql -X -U postgres -d m1 -v ON_ERROR_STOP=1 \
     -c 'CREATE EXTENSION IF NOT EXISTS "uuid-ossp"'
 port=$(docker port "$container" 5432/tcp)
-sed "s/127.0.0.1:5432/$port/" gretl/runtime.example.json > "$out/runtime.json"
-"$gretl" run gretl/job.groovy --config "$out/runtime.json" \
+sed "s/127.0.0.1:5432/$port/" tests/m1/runtime.example.json > "$out/runtime.json"
+"$gretl" run tests/m1/job.groovy --config "$out/runtime.json" \
     --param dbSchema=m1_demo --param transfer="$out/all.xtf" > "$out/job.log" 2>&1 || {
     grep -E 'ERROR |Message:|Cause:' "$out/job.log" | cut -c1-400 | tail -15 >&2
     exit 1

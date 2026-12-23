@@ -127,7 +127,7 @@ class ModelChecks {
     }
 
     private static String fixture(String name) throws IOException {
-        return Files.readString(Path.of("gretl/testdata", name + ".xtf"));
+        return Files.readString(Path.of("tests/m1/testdata", name + ".xtf"));
     }
 
     private static String ref(String role, int id) {
