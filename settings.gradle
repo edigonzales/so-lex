@@ -1,0 +1,2 @@
+rootProject.name = 'so-lex'
+include 'rrb-import', 'bgs-import', 'search', 'mcp', 'gretl-tasks'
