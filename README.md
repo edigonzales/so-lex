@@ -70,7 +70,10 @@ neuer UUID für die geänderte Quelle, das Element und den Text. Die Fassungs-UU
 bleiben stabil. Die [Prüfungen](gretl/sql/checks/) vergleichen die RRB und das
 Register einschliesslich interner Schlüssel, prüfen den Wortlaut anhand der
 Zeichenpositionen und vertauschen zur Gegenprobe beide Zielpaare in einer
-Untertransaktion. Eine unerkannte Vertauschung stoppt den Job.
+Untertransaktion. Eine zweite Gegenprobe vertauscht die Belegstellen der
+beiden RRB. Beide enthalten «BGS 999.99». Im Test muss der Beleg aus dem
+Textabschnitt des jeweiligen Zitats stammen. Jede unerkannte Vertauschung
+stoppt den Job.
 
 Nach der Wiederholung validiert GRETL die Datenbank und den vollständigen
 XTF-Export und liest ihn in das zweite Schema ein. Der Vergleich ersetzt
@@ -82,14 +85,10 @@ werden beim gemeinsamen Wiederimport nicht wiederhergestellt.
 
 ## Eindeutigkeit und Grenzen
 
-Bei [`--createUnique`](https://github.com/claeis/ili2db/blob/master/docs/ili2db.rst)
-erzeugt ili2pg 5.5.1 nur die abbildbaren Bedingungen. Bei den folgenden vier
-Regeln enthält der Schlüssel eine Rolle der Klasse. Der
-[Schema-Konverter](https://github.com/claeis/ili2db/blob/2ee4413c5be30411a59b684e351729d2e5d8dffd/src/ch/ehi/ili2db/fromili/FromIliRecordConverter.java#L673-L725)
-behandelt `PathElAssocRole`, die vier Rollen liegen als
-`PathElAbstractClassRole` vor. Auch der
-[Referenzvergleich](https://github.com/claeis/iox-ili/blob/8e966a086a72e7e2990a312b1229ee5878fd5994/src/main/java/ch/interlis/iox_j/validator/AttributeArray.java#L100-L109)
-in iox-ili 1.24.4 übersieht die vier Duplikate im Testbestand.
+Der Job übergibt `createUnique` und `createFk` an ili2pg. Die vier folgenden
+Schlüssel sind im INTERLIS-Modell definiert. ili2pg 5.5.1 erzeugt dafür keine
+UNIQUE-Bedingungen. Auch ilivalidator 1.15.0 mit iox-ili 1.24.4 akzeptierte
+die vier untersuchten Duplikate.
 
 | Klasse | Eindeutiger Schlüssel |
 | --- | --- |
@@ -98,14 +97,11 @@ in iox-ili 1.24.4 übersieht die vier Duplikate im Testbestand.
 | Seitenhinweis | Quelle, Seite, Art |
 | Normteil | Normverweis, Position |
 
-Die Regeln stehen im INTERLIS-Modell. [role-keys.sql](gretl/sql/role-keys.sql)
-ergänzt sie in beiden Schemas vor dem Import. Die vier Diagnosefälle in
-`model.log` dokumentieren das Verhalten des Validators getrennt von den
-22 gültigen und 42 ungültigen Modellfällen. [duplicates.sql](gretl/sql/checks/duplicates.sql)
-verlangt bei jedem Duplikat den Fehler der zugehörigen SQL-Bedingung.
-Zwei verschiedene Hinweisarten auf derselben Seite sind zulässig.
-Bei einem Versionswechsel die Diagnose und die vom Schemaimport erzeugten
-Schlüssel erneut prüfen. Der spätere Schema-Job muss dieselben Garantien bieten.
+M1 ergänzt keine eigenen SQL-Constraints. Ein erfolgreicher Lauf belegt
+deshalb keine zuverlässige Zurückweisung dieser Duplikate. Bei einem Wechsel
+des Validators oder des Datenbanktransfers die Durchsetzung erneut prüfen.
+Der Test prüft weiterhin, dass beide RRB auf Seite 1 die zwei zulässigen
+Hinweisarten `WenigText` und `Ersatzzeichen` behalten.
 
 Das Modell verlangt unter anderem genau einen Haupttext je Fassung,
 zusammengehörige Seitenangaben sowie passende Attribute je Verweisart.

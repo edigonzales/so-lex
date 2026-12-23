@@ -38,9 +38,6 @@ class ModelChecks {
         check(rrb.replaceFirst("<Titel>Testbeschluss 1</Titel>", ""), "Titel");
         check(rrb.replace("<Titel>Testbeschluss 1</Titel>\n        <Objekt", "<Objekt"), "Titel");
         check(rrb.replace("<Abrufdatum>2026-12-22</Abrufdatum>", ""), "Abrufdatum");
-        probeRoleKey(duplicate(rrb, "Gliederungselement"), "Gliederungselement");
-        probeRoleKey(duplicate(rrb, "Fundstelle"), "Fundstelle");
-        probeRoleKey(rrb.replace("Ersatzzeichen", "WenigText"), "Seitenhinweis");
         check(duplicate(rrb, "Informationsobjekt"), "unique");
         check(duplicate(law, "Erlass"), "unique");
         check(rrb.replaceFirst("<SeiteVon>1</SeiteVon>", ""), "Textabschnitt");
@@ -106,7 +103,6 @@ class ModelChecks {
         String withPart = template.replace("</Citations>", part + "</Citations>");
         check(withPart.replace("@citation", norm));
         check(withPart.replace("@citation", law), "Normteil");
-        probeRoleKey(duplicate(withPart.replace("@citation", norm), "Normteil"), "Normteil");
     }
 
     private void links(String rrb) throws IOException {
@@ -147,13 +143,6 @@ class ModelChecks {
         int end = xml.indexOf("</" + name + ">", start) + name.length() + 3;
         String copy = xml.substring(start, end).replaceFirst(PREFIX + "[0-9]{3}", PREFIX + "999");
         return xml.substring(0, end) + copy + xml.substring(end);
-    }
-
-    // Diagnostic only. SQL must independently reject all four in checks/duplicates.sql.
-    private void probeRoleKey(String xml, String table) throws IOException {
-        boolean valid = validate(xml);
-        if (!valid && !hasError("unique")) throw new AssertionError(table + ": " + errors);
-        System.out.println("Role key " + table + ": duplicate " + (valid ? "accepted" : "rejected") + " by validator");
     }
 
     private boolean hasError(String expected) {

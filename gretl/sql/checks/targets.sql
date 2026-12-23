@@ -23,6 +23,9 @@ BEGIN
         JOIN verweis v ON v.zitatstelle = c.t_id
         JOIN aufloesung a ON a.ausgangsverweis = v.t_id AND a.astatus = 'Aufgeloest'
         JOIN verweisziel z ON z.aufloesungref = a.t_id AND z.fassungsbezug = 'AmEntscheiddatum'
+        JOIN zuordnungsbeleg proof ON proof.belegziel = z.t_id
+        JOIN fundstelle evidence ON evidence.t_id = proof.belegstelle
+            AND evidence.textquelle = t.t_id AND evidence.wortlaut = 'BGS 999.99'
         JOIN m1_baskets b ON b.t_id = z.t_basket AND b.t_id = a.t_basket AND b.datasetname = 'links'
         JOIN kuerzelregel r ON r.t_id = z.verwendeteregel AND r.kuerzel = 'TGX'
         JOIN erlass law ON law.stamm = z.referenziertesobjekt AND law.nummer = '999.99'
@@ -32,7 +35,7 @@ BEGIN
         JOIN textabschnitt body ON body.aelement = g.t_id
         WHERE g.art = 'Paragraph' AND g.nummer = '18' AND c.wortlaut = '§ 18 TGX'
     ) THEN
-        RAISE EXCEPTION 'M1: wrong edition, target or text at the 2024-10-01 boundary' USING ERRCODE = 'P1001';
+        RAISE EXCEPTION 'M1: wrong edition, target, evidence or text at the 2024-10-01 boundary' USING ERRCODE = 'P1001';
     END IF;
 END
 $fn$;
@@ -66,6 +69,15 @@ BEGIN
         FROM verweisziel other WHERE z.t_id <> other.t_id;
         PERFORM m1_check_targets();
         RAISE EXCEPTION 'M1: swapped editions went undetected';
+    EXCEPTION WHEN SQLSTATE 'P1001' THEN
+        NULL;
+    END;
+    -- Both supporting passages have identical wording but belong to different RRBs.
+    BEGIN
+        UPDATE zuordnungsbeleg z SET belegstelle = other.belegstelle
+        FROM zuordnungsbeleg other WHERE z.t_id <> other.t_id;
+        PERFORM m1_check_targets();
+        RAISE EXCEPTION 'M1: swapped supporting passages went undetected';
     EXCEPTION WHEN SQLSTATE 'P1001' THEN
         NULL;
     END;

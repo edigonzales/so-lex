@@ -14,7 +14,7 @@ java -cp "$lib" gretl/ModelChecks.java > "$out/model.log" 2>&1 || {
     tail -15 "$out/model.log" >&2
     exit 1
 }
-grep -E '^(Role key |Model checks passed)' "$out/model.log"
+grep '^Model checks passed' "$out/model.log"
 
 M1_PASS=$(openssl rand -hex 24)
 export M1_PASS

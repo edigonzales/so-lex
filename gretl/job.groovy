@@ -29,8 +29,7 @@ def sql = { name, deps, paths, args = [:] ->
 sql('preflight', checks, ['checks/fresh'])
 
 def setup = { name, previous, suffix ->
-    def create = name + 'Tables'
-    task(create, Ili2pgImportSchema, dependsOn: previous) {
+    task(name, Ili2pgImportSchema, dependsOn: previous) {
         database = 'm1'
         schema = checked(parameter('dbSchema')) + suffix
         modelNames = [model]
@@ -40,11 +39,6 @@ def setup = { name, previous, suffix ->
         createFk = true
         createUnique = true
         createImportTabs = true
-    }
-    task(name, SqlExecutor, dependsOn: create) {
-        database = 'm1'
-        scripts = [file('sql/role-keys.sql')]
-        sqlParameters = [schemaName: checked(parameter('dbSchema')) + suffix]
     }
 }
 setup('setup', 'preflight', '')
@@ -72,7 +66,7 @@ def replace = { name, previous, selection ->
 }
 replace('load', 'initLinks', inputs)
 def linkChecks = ['link/resolve', 'checks/evidence', 'checks/targets']
-sql('baseline', 'load', ['checks/baseline', 'checks/duplicates'] + linkChecks, [days: 'drei'])
+sql('baseline', 'load', ['checks/baseline'] + linkChecks, [days: 'drei'])
 sql('clear', 'baseline', ['link/clear'])
 replace('correct', 'clear', ['bgs-999-99': 'bgs-corrected'])
 sql('relink', 'correct', linkChecks + ['checks/save'], [days: 'zehn'])

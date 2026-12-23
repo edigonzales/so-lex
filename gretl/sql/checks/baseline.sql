@@ -20,6 +20,17 @@ BEGIN
        OR EXISTS (SELECT FROM fassungsbeleg) THEN
         RAISE EXCEPTION 'M1: expected two independent citations and empty links';
     END IF;
+    -- Both RRB fixtures carry two different hints on the first page.
+    IF (SELECT count(*) FROM seitenhinweis) <> 4 OR EXISTS (
+        SELECT FROM quelldokument q
+        JOIN m1_baskets b ON b.t_id = q.t_basket
+        LEFT JOIN seitenhinweis h ON h.quelle = q.t_id AND h.seite = 1
+        WHERE b.datasetname LIKE 'rrb-%' AND q.rolle = 'Haupttext'
+        GROUP BY q.t_id
+        HAVING array_agg(h.art::text ORDER BY h.art) <> ARRAY['Ersatzzeichen','WenigText']
+    ) THEN
+        RAISE EXCEPTION 'M1: expected both page hint types on each RRB';
+    END IF;
 END
 $m1$;
 
