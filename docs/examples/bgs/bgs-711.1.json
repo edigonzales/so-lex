@@ -1,0 +1,33 @@
+{
+  "number": "711.1",
+  "documents": [
+    {
+      "url": "https://bgs.so.ch/api/de/texts_of_law/711.1/versions/12/show_as_json",
+      "format": "application/json",
+      "retrieved": "2026-12-21",
+      "sha256": "f2ab9c2b2944e5f60eed5f481b198d6ceab30fc565cab9c66cff3e24f75f81d4",
+      "etag": "W/\"json-12\""
+    },
+    {
+      "url": "https://bgs.so.ch/api/de/versions/12/pdf_file",
+      "format": "application/pdf",
+      "retrieved": "2026-12-21",
+      "sha256": "4b3debda75714e7112510195bde446dc10bb0018aa9b91e1762187b14b11a097",
+      "etag": "W/\"pdf-12-v2\""
+    },
+    {
+      "url": "https://bgs.so.ch/api/de/texts_of_law/711.1/show_as_json",
+      "format": "application/json",
+      "retrieved": "2026-12-21",
+      "sha256": "7e204c760bc30e8b726f1e50b6a8e90c3d94c0dea5bd6ae30f7373fa34158af3",
+      "etag": "W/\"json-13\""
+    },
+    {
+      "url": "https://bgs.so.ch/api/de/versions/13/pdf_file",
+      "format": "application/pdf",
+      "retrieved": "2026-12-21",
+      "sha256": "144f6519c69788036852b4f9e1515eac661baad2d92352fea958c597a448c272",
+      "etag": "W/\"pdf-13\""
+    }
+  ]
+}

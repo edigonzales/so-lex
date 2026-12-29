@@ -1,0 +1,17 @@
+plugins { id 'application' }
+repositories { mavenCentral() }
+
+dependencies {
+    // SourceText provides the same code point mapping used by citation extraction.
+    implementation(project(':rrb-import')) { transitive = false }
+    implementation 'org.apache.lucene:lucene-core:10.6.1'
+    implementation 'org.apache.lucene:lucene-queries:10.6.1'
+    implementation 'org.apache.lucene:lucene-analysis-common:10.6.1'
+    implementation "org.apache.lucene:lucene-highlighter:10.6.1"
+    testImplementation platform('org.junit:junit-bom:6.1.3')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+application { mainClass = 'ch.so.agi.solex.search.SearchCli' }
+test { useJUnitPlatform() }

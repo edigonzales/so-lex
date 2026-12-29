@@ -1,0 +1,4 @@
+number,date,title,department,role,url,format,retrieved,sha256,label
+2024/460,2024-03-12,"Beispielgemeinde, Änderung des Zonenplans",Staatskanzlei,Haupttext,https://example.org/rrb/460.pdf,application/pdf,2026-12-01,785646320db8a73cef28fba234a236339a3f2292ce2d662bb638f3658e77344c,
+2024/460,2024-03-12,"Beispielgemeinde, Änderung des Zonenplans",Staatskanzlei,Metadaten,https://example.org/rrb/460.html,text/html,2026-12-01,09f304f928758a7611f1d6360dd2fa73a6c5419bc1d907fb0da5bdbb366f3555,
+2024/460,2024-03-12,"Beispielgemeinde, Änderung des Zonenplans",Staatskanzlei,Einzelanhang,https://example.org/rrb/plan.pdf,application/pdf,2026-12-01,8a6b68929aa78fb4cb7c8f0301a8b235ee07422985c7e9866c87d4de0f0b0159,Zonenplan

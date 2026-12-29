@@ -40,11 +40,13 @@ VERSION "2026-12-22" =
     CLASS Quelldokument =
       Adresse : MANDATORY INTERLIS.URI;
       Format : MANDATORY TEXT*100;
-      Rolle : MANDATORY (Haupttext, Einzelanhang, Anhangsammlung, Gesamtausgabe, Metadaten, Sonstiges);
+      Rolle : MANDATORY (Haupttext, Einzelanhang, Anhangsammlung, Gesamtausgabe, Metadaten, Sonstiges, Druckausgabe);
       Bezeichnung : TEXT;
       Sprache : MANDATORY TEXT*10;
       Abrufdatum : MANDATORY INTERLIS.XMLDate;
       SHA256 : MANDATORY TEXT*64;
+      ETag : TEXT;
+      Gliederungsherkunft : (Amtlich, Rekonstruiert);
     END Quelldokument;
 
     ASSOCIATION FassungDokument =
@@ -326,7 +328,7 @@ VERSION "2026-12-22" =
       Normart : MANDATORY Normtyp;
       Sammlung : MANDATORY TEXT*60;
       Erlassnummer : MANDATORY TEXT*100;
-      Beleganforderung : MANDATORY (Registereintrag, AmtlicheKurzbezeichnung, DefinitionImDokument);
+      Beleganforderung : MANDATORY (AmtlicheKurzbezeichnung, DefinitionImDokument, ErlassnummerImDokument);
       GueltigAb : INTERLIS.XMLDate;
       GueltigBisExklusiv : INTERLIS.XMLDate;
       MANDATORY CONSTRAINT NOT (DEFINED(GueltigAb) AND DEFINED(GueltigBisExklusiv))

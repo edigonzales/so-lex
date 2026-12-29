@@ -1,0 +1,30 @@
+{
+  "number": "2024/460",
+  "date": "2024-03-12",
+  "title": "Beispielgemeinde, Änderung des Zonenplans",
+  "department": "Bau- und Justizdepartement",
+  "documents": [
+    {
+      "role": "Haupttext",
+      "url": "https://example.org/rrb/460.pdf",
+      "format": "application/pdf",
+      "retrieved": "2026-12-21",
+      "sha256": "785646320db8a73cef28fba234a236339a3f2292ce2d662bb638f3658e77344c"
+    },
+    {
+      "role": "Metadaten",
+      "url": "https://example.org/rrb/460.html",
+      "format": "text/html",
+      "retrieved": "2026-12-21",
+      "sha256": "7ab77fe7dea08b153e3775a88704f00369180fb44cd5c81ac2392c59ac134608"
+    },
+    {
+      "role": "Einzelanhang",
+      "url": "https://example.org/rrb/plan.pdf",
+      "format": "application/pdf",
+      "retrieved": "2026-12-21",
+      "sha256": "8a6b68929aa78fb4cb7c8f0301a8b235ee07422985c7e9866c87d4de0f0b0159",
+      "label": "Zonenplan"
+    }
+  ]
+}

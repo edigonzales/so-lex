@@ -1,0 +1,265 @@
+<?xml version='1.0' encoding='utf-8'?>
+<ili:transfer xmlns="http://www.interlis.ch/xtf/2.4/SO_AGI_Legal_20261222" xmlns:ili="http://www.interlis.ch/xtf/2.4/INTERLIS">
+  <ili:headersection>
+    <ili:models>
+      <ili:model>SO_AGI_Legal_20261222</ili:model>
+    </ili:models>
+    <ili:sender>SO-LEX</ili:sender>
+  </ili:headersection>
+  <ili:datasection>
+    <Register ili:bid="1d4122dd-5ed0-5c1a-9a72-5b315edaebe7">
+      <Kuerzelregel ili:tid="8b140df3-4ed1-531c-8a9a-f3349226b51e">
+        <Kuerzel>BoVO</Kuerzel>
+        <Normart>Paragraph</Normart>
+        <Sammlung>BGS</Sammlung>
+        <Erlassnummer>923.12</Erlassnummer>
+        <Beleganforderung>AmtlicheKurzbezeichnung</Beleganforderung>
+      </Kuerzelregel>
+      <Kuerzelregel ili:tid="4f1f47b2-a775-5cb3-8976-3758e812aca6">
+        <Kuerzel>GBV</Kuerzel>
+        <Normart>Paragraph</Normart>
+        <Sammlung>BGS</Sammlung>
+        <Erlassnummer>711.41</Erlassnummer>
+        <Beleganforderung>AmtlicheKurzbezeichnung</Beleganforderung>
+      </Kuerzelregel>
+      <Kuerzelregel ili:tid="a0506dd5-8ce6-59e4-9da2-2c84120c42a7">
+        <Kuerzel>GeoIV</Kuerzel>
+        <Normart>Paragraph</Normart>
+        <Sammlung>BGS</Sammlung>
+        <Erlassnummer>711.271</Erlassnummer>
+        <Beleganforderung>AmtlicheKurzbezeichnung</Beleganforderung>
+      </Kuerzelregel>
+      <Kuerzelregel ili:tid="5172236b-da5c-5736-adcb-0255a1d1e1f9">
+        <Kuerzel>GG</Kuerzel>
+        <Normart>Paragraph</Normart>
+        <Sammlung>BGS</Sammlung>
+        <Erlassnummer>131.1</Erlassnummer>
+        <Beleganforderung>AmtlicheKurzbezeichnung</Beleganforderung>
+      </Kuerzelregel>
+      <Kuerzelregel ili:tid="b352771f-51c2-568d-8082-b3ee767e273a">
+        <Kuerzel>GO</Kuerzel>
+        <Normart>Paragraph</Normart>
+        <Sammlung>BGS</Sammlung>
+        <Erlassnummer>125.12</Erlassnummer>
+        <Beleganforderung>DefinitionImDokument</Beleganforderung>
+      </Kuerzelregel>
+      <Kuerzelregel ili:tid="0e91fe72-4006-55a9-b57d-611ed87c65f8">
+        <Kuerzel>GpR</Kuerzel>
+        <Normart>Paragraph</Normart>
+        <Sammlung>BGS</Sammlung>
+        <Erlassnummer>113.111</Erlassnummer>
+        <Beleganforderung>AmtlicheKurzbezeichnung</Beleganforderung>
+      </Kuerzelregel>
+      <Kuerzelregel ili:tid="5997b3e1-5bbf-573a-9fc8-e0047459541b">
+        <Kuerzel>GT</Kuerzel>
+        <Normart>Paragraph</Normart>
+        <Sammlung>BGS</Sammlung>
+        <Erlassnummer>615.11</Erlassnummer>
+        <Beleganforderung>AmtlicheKurzbezeichnung</Beleganforderung>
+      </Kuerzelregel>
+      <Kuerzelregel ili:tid="f28fa1ab-f5a8-5a00-9943-d97f4257cdfe">
+        <Kuerzel>GWBA</Kuerzel>
+        <Normart>Paragraph</Normart>
+        <Sammlung>BGS</Sammlung>
+        <Erlassnummer>712.15</Erlassnummer>
+        <Beleganforderung>AmtlicheKurzbezeichnung</Beleganforderung>
+      </Kuerzelregel>
+      <Kuerzelregel ili:tid="fea48b7b-54a1-5392-b464-4cacec131063">
+        <Kuerzel>InfoDG</Kuerzel>
+        <Normart>Paragraph</Normart>
+        <Sammlung>BGS</Sammlung>
+        <Erlassnummer>114.1</Erlassnummer>
+        <Beleganforderung>AmtlicheKurzbezeichnung</Beleganforderung>
+      </Kuerzelregel>
+      <Kuerzelregel ili:tid="643ee459-e88c-54af-a406-ea13de08e744">
+        <Kuerzel>IVHB</Kuerzel>
+        <Normart>Artikel</Normart>
+        <Sammlung>BGS</Sammlung>
+        <Erlassnummer>711.64</Erlassnummer>
+        <Beleganforderung>AmtlicheKurzbezeichnung</Beleganforderung>
+      </Kuerzelregel>
+      <Kuerzelregel ili:tid="5edfc81f-2221-5645-bb1a-10d045fac9de">
+        <Kuerzel>JaG</Kuerzel>
+        <Normart>Paragraph</Normart>
+        <Sammlung>BGS</Sammlung>
+        <Erlassnummer>626.11</Erlassnummer>
+        <Beleganforderung>DefinitionImDokument</Beleganforderung>
+        <GueltigBisExklusiv>2018-01-01</GueltigBisExklusiv>
+      </Kuerzelregel>
+      <Kuerzelregel ili:tid="97a6ec38-28ea-5098-8096-e9a46e36aa9f">
+        <Kuerzel>JaG</Kuerzel>
+        <Normart>Paragraph</Normart>
+        <Sammlung>BGS</Sammlung>
+        <Erlassnummer>626.11</Erlassnummer>
+        <Beleganforderung>AmtlicheKurzbezeichnung</Beleganforderung>
+        <GueltigAb>2018-01-01</GueltigAb>
+      </Kuerzelregel>
+      <Kuerzelregel ili:tid="744186d5-7147-5e9b-abaa-88a481aacf29">
+        <Kuerzel>KBV</Kuerzel>
+        <Normart>Paragraph</Normart>
+        <Sammlung>BGS</Sammlung>
+        <Erlassnummer>711.61</Erlassnummer>
+        <Beleganforderung>AmtlicheKurzbezeichnung</Beleganforderung>
+      </Kuerzelregel>
+      <Kuerzelregel ili:tid="1f062d98-4eb6-53ee-bc21-7114ec4aeb63">
+        <Kuerzel>KDV</Kuerzel>
+        <Normart>Paragraph</Normart>
+        <Sammlung>BGS</Sammlung>
+        <Erlassnummer>436.11</Erlassnummer>
+        <Beleganforderung>ErlassnummerImDokument</Beleganforderung>
+      </Kuerzelregel>
+      <Kuerzelregel ili:tid="e18f46e6-81ef-514d-b901-66dfb5658c92">
+        <Kuerzel>KV</Kuerzel>
+        <Normart>Artikel</Normart>
+        <Sammlung>BGS</Sammlung>
+        <Erlassnummer>111.1</Erlassnummer>
+        <Beleganforderung>AmtlicheKurzbezeichnung</Beleganforderung>
+      </Kuerzelregel>
+      <Kuerzelregel ili:tid="00c6505b-e3db-5edc-90b3-750edcee945d">
+        <Kuerzel>NHV</Kuerzel>
+        <Normart>Paragraph</Normart>
+        <Sammlung>BGS</Sammlung>
+        <Erlassnummer>435.141</Erlassnummer>
+        <Beleganforderung>AmtlicheKurzbezeichnung</Beleganforderung>
+      </Kuerzelregel>
+      <Kuerzelregel ili:tid="4892b1f4-414f-50da-b399-16a798b72de4">
+        <Kuerzel>PAG</Kuerzel>
+        <Normart>Paragraph</Normart>
+        <Sammlung>BGS</Sammlung>
+        <Erlassnummer>711.18</Erlassnummer>
+        <Beleganforderung>AmtlicheKurzbezeichnung</Beleganforderung>
+      </Kuerzelregel>
+      <Kuerzelregel ili:tid="121fb138-4bb7-590c-90da-c45ad9385798">
+        <Kuerzel>PBG</Kuerzel>
+        <Normart>Paragraph</Normart>
+        <Sammlung>BGS</Sammlung>
+        <Erlassnummer>711.1</Erlassnummer>
+        <Beleganforderung>AmtlicheKurzbezeichnung</Beleganforderung>
+      </Kuerzelregel>
+      <Kuerzelregel ili:tid="0ebe4b46-bebe-58cc-a687-9e9a0f0b04ad">
+        <Kuerzel>RVOG</Kuerzel>
+        <Normart>Paragraph</Normart>
+        <Sammlung>BGS</Sammlung>
+        <Erlassnummer>122.111</Erlassnummer>
+        <Beleganforderung>AmtlicheKurzbezeichnung</Beleganforderung>
+      </Kuerzelregel>
+      <Kuerzelregel ili:tid="faeeda52-3148-521a-ad0b-ca2dbc31f872">
+        <Kuerzel>RVOV</Kuerzel>
+        <Normart>Paragraph</Normart>
+        <Sammlung>BGS</Sammlung>
+        <Erlassnummer>122.112</Erlassnummer>
+        <Beleganforderung>AmtlicheKurzbezeichnung</Beleganforderung>
+      </Kuerzelregel>
+      <Kuerzelregel ili:tid="813bc6d9-f1de-5426-af52-60a75ee9a27b">
+        <Kuerzel>SG</Kuerzel>
+        <Normart>Paragraph</Normart>
+        <Sammlung>BGS</Sammlung>
+        <Erlassnummer>831.1</Erlassnummer>
+        <Beleganforderung>AmtlicheKurzbezeichnung</Beleganforderung>
+      </Kuerzelregel>
+      <Kuerzelregel ili:tid="6785c691-a73e-508f-9aed-0e67ba76f004">
+        <Kuerzel>StG</Kuerzel>
+        <Normart>Paragraph</Normart>
+        <Sammlung>BGS</Sammlung>
+        <Erlassnummer>614.11</Erlassnummer>
+        <Beleganforderung>AmtlicheKurzbezeichnung</Beleganforderung>
+      </Kuerzelregel>
+      <Kuerzelregel ili:tid="081ca2e1-7322-5bf4-81b4-308d9cdfec32">
+        <Kuerzel>SubG</Kuerzel>
+        <Normart>Paragraph</Normart>
+        <Sammlung>BGS</Sammlung>
+        <Erlassnummer>721.54</Erlassnummer>
+        <Beleganforderung>DefinitionImDokument</Beleganforderung>
+        <GueltigBisExklusiv>2022-07-01</GueltigBisExklusiv>
+      </Kuerzelregel>
+      <Kuerzelregel ili:tid="6710f82a-ab02-5ce2-b0b4-f699a9a470af">
+        <Kuerzel>SubG</Kuerzel>
+        <Normart>Paragraph</Normart>
+        <Sammlung>BGS</Sammlung>
+        <Erlassnummer>721.54</Erlassnummer>
+        <Beleganforderung>AmtlicheKurzbezeichnung</Beleganforderung>
+        <GueltigAb>2022-07-01</GueltigAb>
+      </Kuerzelregel>
+      <Kuerzelregel ili:tid="92870779-2847-525f-b5eb-828132781c75">
+        <Kuerzel>SV</Kuerzel>
+        <Normart>Paragraph</Normart>
+        <Sammlung>BGS</Sammlung>
+        <Erlassnummer>831.2</Erlassnummer>
+        <Beleganforderung>AmtlicheKurzbezeichnung</Beleganforderung>
+      </Kuerzelregel>
+      <Kuerzelregel ili:tid="d77b3dab-edef-5169-89c8-b40286897dac">
+        <Kuerzel>VG</Kuerzel>
+        <Normart>Paragraph</Normart>
+        <Sammlung>BGS</Sammlung>
+        <Erlassnummer>124.21</Erlassnummer>
+        <Beleganforderung>AmtlicheKurzbezeichnung</Beleganforderung>
+      </Kuerzelregel>
+      <Kuerzelregel ili:tid="b6658568-3d15-5c10-b23c-8a497334b628">
+        <Kuerzel>VRG</Kuerzel>
+        <Normart>Paragraph</Normart>
+        <Sammlung>BGS</Sammlung>
+        <Erlassnummer>124.11</Erlassnummer>
+        <Beleganforderung>AmtlicheKurzbezeichnung</Beleganforderung>
+      </Kuerzelregel>
+      <Kuerzelregel ili:tid="504f2fcd-88f6-59c6-acba-58dfebe0a381">
+        <Kuerzel>VSG</Kuerzel>
+        <Normart>Paragraph</Normart>
+        <Sammlung>BGS</Sammlung>
+        <Erlassnummer>413.111</Erlassnummer>
+        <Beleganforderung>AmtlicheKurzbezeichnung</Beleganforderung>
+      </Kuerzelregel>
+      <Kuerzelregel ili:tid="508a0f3e-c29a-5bcd-b771-99392d899ae1">
+        <Kuerzel>VWW</Kuerzel>
+        <Normart>Paragraph</Normart>
+        <Sammlung>BGS</Sammlung>
+        <Erlassnummer>931.72</Erlassnummer>
+        <Beleganforderung>DefinitionImDokument</Beleganforderung>
+      </Kuerzelregel>
+      <Kuerzelregel ili:tid="0b079d14-fe20-5578-8084-a9bb6716c6de">
+        <Kuerzel>WaGSO</Kuerzel>
+        <Normart>Paragraph</Normart>
+        <Sammlung>BGS</Sammlung>
+        <Erlassnummer>931.11</Erlassnummer>
+        <Beleganforderung>AmtlicheKurzbezeichnung</Beleganforderung>
+      </Kuerzelregel>
+      <Kuerzelregel ili:tid="d7c3137d-17ce-5d2d-85de-4b899309c5c4">
+        <Kuerzel>WaVSO</Kuerzel>
+        <Normart>Paragraph</Normart>
+        <Sammlung>BGS</Sammlung>
+        <Erlassnummer>931.12</Erlassnummer>
+        <Beleganforderung>AmtlicheKurzbezeichnung</Beleganforderung>
+      </Kuerzelregel>
+      <Kuerzelregel ili:tid="b6a95bd4-af1d-57f3-9240-c2f178dc64b8">
+        <Kuerzel>ZPO</Kuerzel>
+        <Normart>Paragraph</Normart>
+        <Sammlung>BGS</Sammlung>
+        <Erlassnummer>221.1</Erlassnummer>
+        <Beleganforderung>DefinitionImDokument</Beleganforderung>
+      </Kuerzelregel>
+      <Federfuehrungskuerzel ili:tid="0aa1f5f9-db0f-50d9-9b40-ba02d9011480">
+        <Kuerzel>BJD</Kuerzel>
+        <Bezeichnung>Bau- und Justizdepartement</Bezeichnung>
+      </Federfuehrungskuerzel>
+      <Federfuehrungskuerzel ili:tid="d341f4a0-3c7e-59ed-8ff1-4921ed204557">
+        <Kuerzel>DDI</Kuerzel>
+        <Bezeichnung>Departement des Innern</Bezeichnung>
+      </Federfuehrungskuerzel>
+      <Federfuehrungskuerzel ili:tid="3024778e-07ec-5d4f-b934-892d83240db0">
+        <Kuerzel>DBK</Kuerzel>
+        <Bezeichnung>Departement für Bildung und Kultur</Bezeichnung>
+      </Federfuehrungskuerzel>
+      <Federfuehrungskuerzel ili:tid="28e3da29-a534-5369-8d59-5b722ee428ea">
+        <Kuerzel>FD</Kuerzel>
+        <Bezeichnung>Finanzdepartement</Bezeichnung>
+      </Federfuehrungskuerzel>
+      <Federfuehrungskuerzel ili:tid="7d975112-9b57-56d4-b274-b4497bfff4bd">
+        <Kuerzel>STK</Kuerzel>
+        <Bezeichnung>Staatskanzlei</Bezeichnung>
+      </Federfuehrungskuerzel>
+      <Federfuehrungskuerzel ili:tid="4495ed26-9bc4-5c7a-be9b-e5a790abf1e5">
+        <Kuerzel>VWD</Kuerzel>
+        <Bezeichnung>Volkswirtschaftsdepartement</Bezeichnung>
+      </Federfuehrungskuerzel>
+    </Register>
+  </ili:datasection>
+</ili:transfer>

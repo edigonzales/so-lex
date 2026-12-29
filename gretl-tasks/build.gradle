@@ -1,0 +1,35 @@
+repositories {
+    mavenCentral()
+    maven { url = uri('https://jars.interlis.ch') }
+}
+
+def gretlApi = "ch.so.agi.gretl:gretl-api:${gretlVersion}"
+
+dependencies {
+    compileOnly gretlApi
+    implementation project(':rrb-import')
+    implementation project(':bgs-import')
+    implementation project(':search')
+    implementation 'org.apache.commons:commons-csv:1.14.1'
+    implementation 'org.jsoup:jsoup:1.21.2'
+    implementation 'com.fasterxml.jackson.core:jackson-databind:2.23.1'
+    testImplementation platform('org.junit:junit-bom:6.1.3')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    testImplementation gretlApi
+}
+
+// GRETL supplies its own INTERLIS and Jackson libraries.
+tasks.register('extension', Sync) {
+    from tasks.jar
+    from(configurations.runtimeClasspath) {
+        include 'search*.jar', 'lucene-*.jar', 'rrb-import*.jar', 'bgs-import*.jar', 'pdfbox-*.jar', 'fontbox-*.jar',
+                'commons-logging-*.jar', 'jsoup-*.jar', 'commons-csv-*.jar'
+    }
+    into layout.buildDirectory.dir('extension')
+}
+
+test {
+    useJUnitPlatform()
+    inputs.dir rootProject.file('docs/examples')
+}

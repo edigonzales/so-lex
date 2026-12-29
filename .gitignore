@@ -3,3 +3,13 @@ build/
 .DS_Store
 *.log
 runtime.json
+
+.env
+/gretl/work/
+/gretl/reports/
+
+.idea/
+*.iml
+.vscode/
+__pycache__/
+*.pyc

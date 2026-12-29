@@ -8,3 +8,49 @@ subprojects {
         options.release = 25
     }
 }
+
+configure([rootProject, project(':gretl-tasks')]) {
+    repositories {
+        exclusiveContent {
+            forRepository {
+                maven {
+                    url = uri('https://jars.sogeo.services/snapshots')
+                    mavenContent { snapshotsOnly() }
+                }
+            }
+            filter {
+                includeModule('ch.so.agi.gretl', 'gretl-api')
+                includeModule('ch.so.agi.gretl', 'gretl-dist')
+            }
+        }
+    }
+}
+
+configurations {
+    gretlDistribution {
+        canBeConsumed = false
+        transitive = false
+    }
+}
+
+dependencies {
+    gretlDistribution "ch.so.agi.gretl:gretl-dist:${gretlVersion}:bin@zip"
+}
+
+tasks.register('installGretl', Sync) {
+    group = 'distribution'
+    description = 'Install GRETL with the SO-LEX extension in build/gretl.'
+    dependsOn ':gretl-tasks:extension'
+    into layout.buildDirectory.dir('gretl')
+    duplicatesStrategy = DuplicatesStrategy.FAIL
+    from({ zipTree(configurations.gretlDistribution.singleFile) }) {
+        includeEmptyDirs = false
+        eachFile { entry ->
+            entry.relativePath = new RelativePath(true, entry.relativePath.segments.drop(1) as String[])
+        }
+        filesMatching('*/bin/gretl') { permissions { unix('rwxr-xr-x') } }
+    }
+    from(project(':gretl-tasks').layout.buildDirectory.dir('extension')) {
+        into 'lib/extensions'
+    }
+}

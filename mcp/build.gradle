@@ -1,0 +1,12 @@
+plugins { id 'application' }
+repositories { mavenCentral() }
+dependencies {
+    implementation project(':search')
+    implementation 'io.modelcontextprotocol.sdk:mcp:2.2.1'
+    runtimeOnly 'org.postgresql:postgresql:42.7.14'
+    testImplementation platform('org.junit:junit-bom:6.1.3')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+application { mainClass = 'ch.so.agi.solex.mcp.Main' }
+test { useJUnitPlatform() }

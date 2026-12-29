@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "runtime": { "workRoot": "work", "reportRoot": "reports" },
+  "logging": { "level": "INFO", "format": "text", "eventFile": true },
+  "secrets": { "pass": { "environment": "SOLEX_PASSWORD" } },
+  "taskConfig": {
+    "solex": {
+      "jdbcUrl": "jdbc:postgresql://127.0.0.1:5432/solex",
+      "user": "solex",
+      "passwordSecret": "pass"
+    }
+  }
+}

@@ -1,0 +1,19 @@
+services:
+  db:
+    image: sogis/postgis:16-3.4
+    environment:
+      POSTGRES_DB: solex
+      POSTGRES_USER: solex
+      POSTGRES_PASSWORD: ${SOLEX_PASSWORD:?Set SOLEX_PASSWORD before running Docker Compose}
+    ports:
+      - "127.0.0.1:${SOLEX_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "solex", "-d", "solex"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  pgdata:
