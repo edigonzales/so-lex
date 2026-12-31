@@ -32,7 +32,7 @@ WITH input AS (
                   AND regexp_replace(rtrim(trim(sub.nummer),'.)'), '[[:space:]]+', '', 'g')=p.para
                   AND (sub.t_id=g.t_id OR g.pfad LIKE sub.pfad||'/%')))))
 )
-SELECT d.geschaeftsnummer AS rrb, d.entscheiddatum AS decision_date, f.titel AS title,
+SELECT d.decision_key AS rrb, d.entscheiddatum AS decision_date, f.titel AS title,
        g.t_ili_tid AS source_element_id, g.nummer AS section, g.titel AS heading,
        parent.t_ili_tid AS parent_id, parent.nummer AS parent_number, parent.titel AS parent_heading,
        g.abschnittsrolle AS role, c.t_ili_tid AS evidence_id, c.wortlaut AS literal,
@@ -43,5 +43,5 @@ JOIN verweis v ON v.t_id=a.ausgangsverweis JOIN fundstelle c ON c.t_id=v.zitatst
 JOIN textabschnitt t ON t.t_id=c.textquelle JOIN gliederungselement g ON g.t_id=t.aelement
 LEFT JOIN gliederungselement parent ON parent.t_id=g.elternteil
 JOIN quelldokument q ON q.t_id=g.quelle JOIN fassung f ON f.t_id=q.dokumentfassung
-JOIN entscheid d ON d.entscheidstamm=f.objekt AND d.art='RRB'
-ORDER BY decision_date DESC, rrb, string_to_array(g.pfad,'/')::integer[],t.aposition,c.beginn,reference_id,target_id;
+JOIN decision_lookup d ON d.entscheidstamm=f.objekt
+ORDER BY decision_date DESC NULLS LAST, rrb, string_to_array(g.pfad,'/')::integer[],t.aposition,c.beginn,reference_id,target_id;

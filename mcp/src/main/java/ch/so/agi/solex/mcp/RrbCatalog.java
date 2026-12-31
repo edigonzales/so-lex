@@ -18,7 +18,7 @@ final class RrbCatalog {
     static Tool metadataTool() {
         return Tool.builder("rrb_metadata", Map.<String, Object>of("type", "object",
                 "properties", FILTERS, "additionalProperties", false)).description("""
-                Amtliche RRB-Metadaten, zehn Treffer pro Seite ab Seite 1, neueste zuerst.
+                Amtliche Entscheidmetadaten, zehn Treffer pro Seite ab Seite 1, neueste zuerst.
                 Alle Filter optional und kombiniert. Exakte Geschäftsnummer, alle Titelwortteile
                 in beliebiger Reihenfolge, Federführung als Name oder Kürzel, Sitzungszeitraum
                 inklusive beider Tage. has_text bezieht sich auf den Haupttext.""").build();
@@ -28,12 +28,12 @@ final class RrbCatalog {
         return Tool.builder("get_rrb_documents", Map.<String, Object>of("type", "object",
                 "properties", Map.of("rrb", TEXT), "required", List.of("rrb"),
                 "additionalProperties", false)).description("""
-                Quelldokumente eines RRB mit Original-URLs, Prüfsummen und Seitenhinweisen.
+                Quelldokumente eines Entscheids mit Original-URLs, Prüfsummen und Seitenhinweisen.
                 has_text zeigt je Dokument, ob extrahierter Text vorliegt. Eine verlinkte
-                Beilage ohne Text kann über read_rrb nicht inhaltlich ausgewertet werden.""").build();
+                Beilage ohne Text kann über read_decision nicht inhaltlich ausgewertet werden.""").build();
     }
 
-    static Map<String, Object> metadata(Database db, Map<String, Object> args) throws SQLException, IOException {
+    static Map<String, Object> metadata(Database db, Map<String, Object> args, Set<String> allowed) throws SQLException, IOException {
         if (args == null) args = Map.of();
         if (!FILTERS.keySet().containsAll(args.keySet())
                 || !(args.getOrDefault("page", 1) instanceof Number page)
@@ -43,7 +43,7 @@ final class RrbCatalog {
         if (from != null && to != null && from.isAfter(to)) throw new IllegalArgumentException();
         String sql = Database.sql("rrb_metadata").replace(":rrb", "?").replace(":title", "?")
                 .replace(":from_date", "?").replace(":to_date", "?")
-                .replace(":department", "?").replace(":page", "?");
+                .replace(":allowed", "?").replace(":department", "?").replace(":page", "?");
         var results = new ArrayList<Map<String, Object>>();
         try (var connection = db.open(); var query = connection.prepareStatement(sql)) {
             query.setString(1, text(args, "rrb"));
@@ -51,7 +51,8 @@ final class RrbCatalog {
             query.setObject(3, from);
             query.setObject(4, to);
             query.setString(5, text(args, "department"));
-            query.setInt(6, page.intValue());
+            query.setArray(6, allowed == null ? null : connection.createArrayOf("text", allowed.toArray()));
+            query.setInt(7, page.intValue());
             try (var rs = query.executeQuery()) {
                 if (!rs.next()) throw new SQLException("Missing RRB total");
                 long total = rs.getLong("total");

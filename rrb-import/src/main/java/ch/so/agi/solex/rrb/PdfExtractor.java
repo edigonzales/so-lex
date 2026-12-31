@@ -62,6 +62,8 @@ final class PdfExtractor {
                 protected void writeString(String text, List<TextPosition> positions) {
                     if (positions == null || positions.isEmpty()) return;
                     String clean = text.replace("\r", "").replace("\n", "").strip();
+                    // Mark unmapped control glyphs before computing any evidence offsets (XML 1.0).
+                    clean = clean.replaceAll("[\\x00-\\x08\\x0B\\x0C\\x0E-\\x1F]", "\uFFFD");
                     if (clean.isEmpty()) return;
                     lines.add(makeLine(getCurrentPageNo(), lines.size(), clean, positions));
                 }

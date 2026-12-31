@@ -19,7 +19,11 @@ final class RrbMapping {
     private final Map<String, IomObject> passages = new HashMap<>();
 
     RrbMapping(RrbInput input, RrbText text) {
-        String key = "RRB:" + input.number();
+        this(input, text, null);
+    }
+
+    RrbMapping(RrbInput input, RrbText text, GerInput ger) {
+        String key = ger == null ? "RRB:" + input.number() : "GER:" + ger.publication();
         var object = add(core, "Core.Informationsobjekt", key);
         object.setattrvalue("Schluessel", key);
         object.setattrvalue("Titel", input.title());
@@ -50,13 +54,18 @@ final class RrbMapping {
         }
 
         var decision = add(decisions, "Decisions.Entscheid", key);
-        decision.setattrvalue("Art", "RRB");
-        decision.setattrvalue("Geschaeftsnummer", input.number());
-        decision.setattrvalue("Entscheiddatum", input.date());
-        decision.setattrvalue("Instanz", "Regierungsrat");
+        decision.setattrvalue("Art", ger == null ? "RRB" : ger.type());
+        optional(decision, "Geschaeftsnummer", input.number());
+        optional(decision, "Entscheiddatum", input.date());
+        decision.setattrvalue("Instanz", ger == null ? "Regierungsrat" : ger.authority());
+        if (ger != null) {
+            decision.setattrvalue("Entscheidsammlung", "GER");
+            decision.setattrvalue("Publikationsjahr", ger.publication().split("/")[1]);
+            decision.setattrvalue("Publikationsnummer", ger.publication().split("/")[0]);
+        }
         optional(decision, "Federfuehrung", input.department());
         ref(decision, "Entscheidstamm", object);
-        mapCitations(text);
+        mapCitations(text, ger);
     }
 
     private void mapStructure(IomObject pdf, String editionKey, String title, RrbText text) {
@@ -77,29 +86,36 @@ final class RrbMapping {
         var positions = new HashMap<Integer, Integer>();
         var occurrences = new HashMap<String, Integer>();
         elements.put(null, root);
+        IomObject leadElement = null;
+        int leadCount = 0;
         for (var section : text.sections()) {
-            var parent = Objects.requireNonNull(elements.get(section.parentPosition()), "Missing parent");
-            int position = positions.merge(section.parentPosition(), 1, Integer::sum);
-            String label = section.number() != null ? section.number() : sha256(Objects.toString(section.title(), ""));
-            String anchor = parent.getobjectoid() + "/" + section.type() + "/" + label;
-            String key = anchor + "/" + occurrences.merge(anchor, 1, Integer::sum);
-            var element = add(structure, "Structure.Gliederungselement", key);
-            element.setattrvalue("Art", kind(section, parent.getattrvalue("Art")));
-            optional(element, "Nummer", section.number());
-            optional(element, "Titel", section.title());
-            element.setattrvalue("Pfad", parent.getattrvalue("Pfad") + "/" + position);
-            element.setattrvalue("Position", Integer.toString(position));
-            optional(element, "Abschnittsrolle", role(section.title()));
-            ref(element, "Quelle", pdf);
-            ref(element, "Elternteil", parent);
-            elements.put(section.position(), element);
-
-            // Direct text occupies position 1 before the first child heading.
-            positions.put(section.position(), 1);
+            boolean lead = section.type().equals("lead");
+            if (!lead || leadElement == null) {
+                var parent = Objects.requireNonNull(elements.get(section.parentPosition()), "Missing parent");
+                int position = positions.merge(section.parentPosition(), 1, Integer::sum);
+                String label = section.number() != null ? section.number() : sha256(Objects.toString(section.title(), ""));
+                String anchor = parent.getobjectoid() + "/" + section.type() + "/" + label;
+                String key = anchor + "/" + occurrences.merge(anchor, 1, Integer::sum);
+                var element = add(structure, "Structure.Gliederungselement", key);
+                element.setattrvalue("Art", kind(section, parent.getattrvalue("Art")));
+                optional(element, "Nummer", section.number());
+                optional(element, "Titel", section.title());
+                element.setattrvalue("Pfad", parent.getattrvalue("Pfad") + "/" + position);
+                element.setattrvalue("Position", Integer.toString(position));
+                optional(element, "Abschnittsrolle", section.type().equals("lead") ? "Leitsatz" : role(section.title()));
+                ref(element, "Quelle", pdf);
+                ref(element, "Elternteil", parent);
+                elements.put(section.position(), element);
+                // Direct text occupies position 1 before the first child heading.
+                positions.put(section.position(), 1);
+                if (lead) leadElement = element;
+            }
+            var element = lead ? leadElement : elements.get(section.position());
+            int paragraphPosition = lead ? ++leadCount : 1;
             var source = SourceText.from(section);
-            String textKey = element.getobjectoid() + "/1/" + sha256(section.text()) + "/" + pageRanges(source);
+            String textKey = element.getobjectoid() + "/" + paragraphPosition + "/" + sha256(section.text()) + "/" + pageRanges(source);
             var paragraph = add(structure, "Structure.Textabschnitt", textKey);
-            paragraph.setattrvalue("Position", "1");
+            paragraph.setattrvalue("Position", Integer.toString(paragraphPosition));
             paragraph.setattrvalue("Inhalt", section.text());
             paragraph.setattrvalue("SeiteVon", Integer.toString(section.firstPage()));
             paragraph.setattrvalue("SeiteBis", Integer.toString(section.lastPage()));
@@ -118,12 +134,12 @@ final class RrbMapping {
         }
     }
 
-    private void mapCitations(RrbText text) {
+    private void mapCitations(RrbText text, GerInput ger) {
         Set<String> headings = new HashSet<>();
         for (var section : text.sections()) if (section.number() != null) headings.add(section.number());
         for (var section : text.sections()) {
             int position = section.position();
-            var hits = Citations.scan(contexts.get(position).source(), headings);
+            var hits = Citations.scan(contexts.get(position).source(), headings, ger);
             var objects = new ArrayList<IomObject>();
             var occurrences = new HashMap<String, Integer>();
             for (var hit : hits) {
@@ -171,7 +187,9 @@ final class RrbMapping {
                         optional(object, "GliederungsnummerBis", loc.number().last());
                         optional(object, "Zitierform", loc.form());
                         optional(object, "Folge", loc.follow());
-                        object.setattrvalue("Dokumentbezug", loc.scope());
+                        boolean own = section.type().equals("lead") && loc.scope().equals("Unklar")
+                                && headings.contains(loc.number().first());
+                        object.setattrvalue("Dokumentbezug", own ? "EigenesDokument" : loc.scope());
                     }
                 }
             }
@@ -239,6 +257,8 @@ final class RrbMapping {
     static String role(String title) {
         return switch (title) {
             case "Ausgangslage", "Sachverhalt" -> title;
+            case "Feststellungen" -> "Sachverhalt";
+            case "Verfügung", "Entscheid", "Dispositiv" -> "Dispositiv";
             case "Würdigung" -> "Wuerdigung";
             case "Vorbringen der Parteien", "Vorbringen der Beschwerdeführer",
                  "Vorbringen der Beschwerdeführerinnen", "Vorbringen des Beschwerdeführers",
@@ -252,6 +272,8 @@ final class RrbMapping {
 
     private static String kind(RrbText.Section e, String parent) {
         return switch (e.type()) {
+            case "lead", "section" -> "Abschnitt";
+            case "reason" -> "Erwaegung";
             case "preamble" -> "Sonstiges";
             case "numbered_paragraph" -> "Absatz";
             case "subpoint" -> e.number().matches("[a-z]") ? "Buchstabe" : "Ziffer";

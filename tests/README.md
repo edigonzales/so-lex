@@ -40,7 +40,7 @@ docker compose exec -T db psql -X -v ON_ERROR_STOP=1 -v schema=solex -U solex -d
 
 Bei einem erneuten Lauf ein neues Laufverzeichnis wählen. Der Import entfernt
 keine zusätzlichen RRB aus bestehenden Datenbanken. Die Prüfung über
-`rrb_metadata` vergleicht alle 15 Ergebnisseiten mit der Geschäftsnummernliste.
+`decision_metadata` vergleicht alle 15 Ergebnisseiten mit der Geschäftsnummernliste.
 
 ## Weitere Prüfungen mit vollständiger BGS
 
@@ -59,3 +59,5 @@ python3 tests/mcp/search_rrb.py
 Der [Rückzugstest](mcp/withdrawal.py) prüft vor und nach einem gezielten
 Rückzug den Zustand über MCP. Nur auf einer separaten Testdatenbank nach
 der [Betriebsanleitung](../docs/operations.md) ausführen.
+
+Die [GER-Prüfung](../docs/ger.md#prüfung) setzt den erweiterten Bestand mit 229 Entscheidpublikationen voraus.

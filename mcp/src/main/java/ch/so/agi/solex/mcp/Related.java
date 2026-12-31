@@ -11,11 +11,11 @@ import java.util.*;
 import static ch.so.agi.solex.mcp.LegalLookup.*;
 
 enum Related {
-    related_rrb("Andere RRB mit gemeinsamen BGS-Normen oder zitierten RRB, nach IDF-Summe."),
+    related_rrb("Andere Entscheide mit gemeinsamen BGS-Normen oder zitierten RRB, nach IDF-Summe."),
     related_sections("""
             Vergleichbare Erwägungen nach gewichteter Ähnlichkeit gemeinsamer BGS-Normen.
             Eine Erwägung oder einen darin enthaltenen Buchstaben mit element_id oder eindeutiger
-            number wählen. Pro RRB die beste Stelle. Für den Wortlaut read_rrb verwenden.""");
+            number wählen. Pro Entscheid die beste Stelle. Für den Wortlaut read_decision verwenden.""");
 
     private final String description;
 
@@ -40,12 +40,12 @@ enum Related {
                     Map.of("required", List.of("element_id"))));
         }
         return Tool.builder(name(), schema).description(description + """
-                 Maximal zehn RRB mit je bis zu fünf höchstgewichteten gemeinsamen Zielen.
+                 Maximal zehn Entscheide mit je bis zu fünf höchstgewichteten gemeinsamen Zielen.
                 include_evidence ergänzt je eine Fundstellen-ID beider Seiten für get_evidence.
                 Gemeinsame Zitate allein belegen keine übereinstimmende Beurteilung.""").build();
     }
 
-    Map<String, Object> call(Database db, Map<String, Object> args) throws IOException, SQLException {
+    Map<String, Object> call(Database db, Map<String, Object> args, Set<String> allowed) throws IOException, SQLException {
         if (args == null || !(args.get("rrb") instanceof String rrb)
                 || !(args.getOrDefault("limit", 10) instanceof Number limit)
                 || limit.intValue() != limit.doubleValue() || limit.intValue() < 1 || limit.intValue() > 10
@@ -69,10 +69,12 @@ enum Related {
                     return result;
                 }
             }
-            String sql = Database.sql(name()).replace(":rrb", "?").replace(":element_id", "?");
+            String sql = Database.sql(name()).replace(":allowed", "?").replace(":rrb", "?").replace(":element_id", "?");
             try (var query = connection.prepareStatement(sql)) {
                 query.setString(1, rrb);
                 if (this == related_sections) query.setString(2, (String) result.get("element_id"));
+                query.setArray(this == related_sections ? 3 : 2,
+                        allowed == null ? null : connection.createArrayOf("text", allowed.toArray()));
                 try (var rs = query.executeQuery()) {
                     while (hits.size() < limit.intValue() && rs.next()) hits.add(hit(rs, evidence));
                 }

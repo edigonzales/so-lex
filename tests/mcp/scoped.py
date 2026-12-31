@@ -5,9 +5,9 @@ from collections import Counter
 def check_scoped(call, decisions):
     query = "Regierungsrat Beschluss Beschlüsse Beschwerde Genehmigung Verfügung Kanton Solothurn"
     for rrb in decisions:
-        doc, = call("search_rrb", rrb=rrb, query=query)["results"]
+        doc, = call("search_decisions", rrb=rrb, query=query)["results"]
         assert doc["rrb"] == rrb and doc["total_matches"] >= 1
-        nodes = call("get_rrb_outline", rrb=rrb)["elements"]
+        nodes = call("get_decision_outline", rrb=rrb)["elements"]
         by_id = {node["element_id"]: node for node in nodes}
         counts = Counter(node.get("number") for node in nodes)
         ids = {m["element_id"] for m in doc["matches"]}
@@ -23,15 +23,15 @@ def check_scoped(call, decisions):
             return True
 
         root = max(roots, key=lambda r: sum(under(by_id[uid], r) for uid in ids))
-        result = call("search_rrb", rrb=rrb, query=query, number=root["number"])
+        result = call("search_decisions", rrb=rrb, query=query, number=root["number"])
         assert result["status"] == "ok"
-        assert result == call("search_rrb", rrb=rrb, query=query, element_id=root["element_id"])
+        assert result == call("search_decisions", rrb=rrb, query=query, element_id=root["element_id"])
         for hit in result["results"]:
             assert hit["rrb"] == rrb and hit["total_matches"] <= doc["total_matches"]
             assert all(under(by_id[m["element_id"]], root) for m in hit["matches"])
 
     def local(rrb="2024/260", **args):
-        return call("search_rrb", rrb=rrb, query="rechtliches Gehör", **args)
+        return call("search_decisions", rrb=rrb, query="rechtliches Gehör", **args)
 
     doc, = local()["results"]
     assert doc["total_matches"] == 77
@@ -45,5 +45,5 @@ def check_scoped(call, decisions):
     assert local("2022/1248", number="b")["status"] == "ambiguous_element"
     assert local("2024/99999")["status"] == "not_found"
     assert local("2024/1412", number="2.5")["status"] == "not_found"
-    assert call("search_rrb", rrb="2024/260", query="und oder") == {"status": "ok", "results": []}
+    assert call("search_decisions", rrb="2024/260", query="und oder") == {"status": "ok", "results": []}
     print("OK scoped ranking and both subtree selectors in", len(decisions), "RRB")

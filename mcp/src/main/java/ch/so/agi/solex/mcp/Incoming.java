@@ -12,20 +12,20 @@ enum Incoming {
     find_rrb_by_provision(Map.of("bgs", TEXT, "version", TEXT, "kind",
             Map.of("type", "string", "enum", List.of("Paragraph", "Artikel")),
             "number", TEXT, "paragraph", TEXT, "version_id", ID, "element_id", ID), """
-            Zitierende RRB zum Erlass (bgs, optional version), zu kind und number oder zusätzlich
+            Zitierende Entscheide zum Erlass (bgs, optional version), zu kind und number oder zusätzlich
             paragraph. Alternativ version_id und element_id allein. Untergliederungen eingeschlossen.
-            Zehn RRB pro Seite, neueste zuerst. element_id bezeichnet die zitierende Stelle,
+            Zehn Entscheide pro Seite, neueste zuerst. element_id bezeichnet die zitierende Stelle,
             target_element_id das Ziel. Jede Verknüpfung hat eine eigene target_id."""),
     find_rrb_by_decision(DecisionSelector.FIELDS, """
-            Zitierende RRB für genau eine Angabe: rrb (verknüpfter RRB), court und decision_number
+            Zitierende Entscheide für genau eine Angabe: rrb (verknüpfter RRB), court und decision_number
             (Gericht und Geschäftsnummer), collection BGE mit volume, division und page_number
             oder collection SOG/BVGE mit year und number als Text. Optional consideration als
             exakte Erwägungsnummer ohne E. Nur ausdrücklich zugeordnete Erwägungen zählen.
-            Zehn RRB pro Seite, neueste zuerst. total_matches zählt die Zitate über alle Seiten."""),
+            Zehn Entscheide pro Seite, neueste zuerst. total_matches zählt die Zitate über alle Seiten."""),
     get_evidence(Map.of("evidence_id", ID), """
             Originalwortlaut einer Fundstelle mit bis zu context Zeichen pro Seite innerhalb
             des Textabschnitts (Standard 120). verified prüft die Übereinstimmung mit dem
-            extrahierten Text. Für die ganze Erwägung read_rrb mit element_id verwenden.""");
+            extrahierten Text. Für die ganze Erwägung read_decision mit element_id verwenden.""");
 
     private final Map<String, Object> selectors;
     private final String description;
@@ -52,7 +52,7 @@ enum Incoming {
         return Tool.builder(name(), schema).description(description).build();
     }
 
-    Map<String, Object> call(Database db, Map<String, Object> args) throws IOException, SQLException {
+    Map<String, Object> call(Database db, Map<String, Object> args, Set<String> allowed) throws IOException, SQLException {
         if (args == null) throw new IllegalArgumentException();
         var keys = new HashMap<>(args);
         boolean evidence = this == get_evidence;
@@ -87,7 +87,7 @@ enum Incoming {
                 }
             }
             try (var rs = query.executeQuery()) {
-                return evidence ? evidence(rs) : page(rs, value.intValue());
+                return evidence ? evidence(rs) : page(rs, value.intValue(), allowed);
             }
         }
     }
@@ -121,20 +121,23 @@ enum Incoming {
     }
 
     // SQL keeps each decision contiguous. Count all groups, retaining only the requested page.
-    private Map<String, Object> page(ResultSet rs, int page) throws SQLException, IOException {
+    private Map<String, Object> page(ResultSet rs, int page, Set<String> allowed) throws SQLException, IOException {
         var results = new ArrayList<Map<String, Object>>();
         List<Map<String, Object>> matches = null;
         String previous = null;
         long total = 0, totalMatches = 0;
         while (rs.next()) {
             String rrb = rs.getString("rrb");
+            if (allowed != null && !allowed.contains(rrb)) continue;
             if (!rrb.equals(previous)) {
                 previous = rrb;
                 matches = null;
                 if (total / 10 + 1 == page) {
                     matches = new ArrayList<>();
-                    results.add(Map.of("rrb", rrb, "date", rs.getString("decision_date"),
-                            "title", rs.getString("title"), "matches", matches));
+                    var result = fields(rs, "rrb", "title");
+                    result.put("date", rs.getString("decision_date"));
+                    result.put("matches", matches);
+                    results.add(result);
                 }
                 total++;
             }

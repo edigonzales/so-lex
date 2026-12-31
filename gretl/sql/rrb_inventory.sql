@@ -12,5 +12,5 @@ FROM "${dbSchema}".entscheid e
 JOIN "${dbSchema}".informationsobjekt i ON i.t_id = e.entscheidstamm
 JOIN "${dbSchema}".fassung f ON f.objekt = i.t_id
 JOIN "${dbSchema}".quelldokument q ON q.dokumentfassung = f.t_id
-WHERE e.art = 'RRB'
+WHERE e.art = 'RRB' AND e.entscheidsammlung IS NULL
 ORDER BY e.geschaeftsnummer, q.rolle, q.adresse, q.t_ili_tid;

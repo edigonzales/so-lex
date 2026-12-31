@@ -19,13 +19,13 @@ def check_incoming(call, decisions):
         assert rows == sorted(sorted(rows, key=lambda r: r["rrb"]), key=lambda r: r["date"], reverse=True)
         return rows
 
-    law = "find_rrb_by_provision"
-    decision = "find_rrb_by_decision"
+    law = "find_decisions_by_provision"
+    decision = "find_decisions_by_decision"
     expected = defaultdict(Counter)
     exact = defaultdict(set)
     skipped = Counter()
     for source in decisions:
-        refs = call("get_rrb_references", rrb=source)["references"]
+        refs = call("get_decision_references", rrb=source)["references"]
         for ref in refs:
             for target in ref["targets"]:
                 if "bgs" in target:

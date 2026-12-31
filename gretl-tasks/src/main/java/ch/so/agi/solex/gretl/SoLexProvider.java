@@ -7,6 +7,8 @@ import ch.so.agi.gretl.runtime.api.OperationType;
 import ch.so.agi.solex.bgs.BgsImporter;
 import ch.so.agi.solex.gretl.fetch.BgsFetch;
 import ch.so.agi.solex.gretl.fetch.RrbFetch;
+import ch.so.agi.solex.gretl.fetch.GerFetch;
+import ch.so.agi.solex.rrb.GerInput;
 import ch.so.agi.solex.gretl.fetch.SoLexArchiveCleanup;
 import ch.so.agi.solex.rrb.RrbImporter;
 import java.io.IOException;
@@ -21,13 +23,13 @@ import javax.xml.stream.XMLStreamException;
 import static ch.so.agi.gretl.runtime.api.Fields.requiredPath;
 
 public final class SoLexProvider implements OperationProvider {
-    public record Inputs(Path archive, Path rrb, Path bgs) {}
+    public record Inputs(Path archive, Path rrb, Path bgs, Path ger) {}
     public record Import(Path archive, Path input, Path models) {}
     public record Transfers(List<Path> files) {}
 
     private static final class CheckBuilder implements ConfigBuilder<Inputs> {
-        Path archive, rrb, bgs;
-        public Inputs build() { return new Inputs(archive, rrb, bgs); }
+        Path archive, rrb, bgs, ger;
+        public Inputs build() { return new Inputs(archive, rrb, bgs, ger); }
     }
 
     private static final class ImportBuilder implements ConfigBuilder<Import> {
@@ -38,9 +40,9 @@ public final class SoLexProvider implements OperationProvider {
     @Override
     public Collection<OperationType<?, ?>> operations() {
         return List.of(SoLexArchiveCleanup.type(), SoLexIndexCleanup.type(), SoLexReindex.type(),
-                BgsFetch.type(), RrbFetch.type(),
+                GerFetch.type(), BgsFetch.type(), RrbFetch.type(),
                 new OperationType<>("solex.check-inputs", "SoLexCheckInputs",
-                "Check both input directories before extraction", Inputs.class, Void.class,
+                "Check selected input directories before extraction", Inputs.class, Void.class,
                 CheckBuilder::new, () -> (request, context) -> {
                     List<String> errors = new ArrayList<>();
                     try {
@@ -53,19 +55,28 @@ public final class SoLexProvider implements OperationProvider {
                     } catch (IOException e) {
                         errors.add("BGS: " + e.getMessage());
                     }
+                    try {
+                        GerInput.checkInputs(request.archive().resolve("ger"), request.ger());
+                    } catch (IOException e) {
+                        errors.add("GER: " + e.getMessage());
+                    }
                     if (!errors.isEmpty()) throw new IOException(String.join(System.lineSeparator(), errors));
                     return null;
                 }, List.of(
                     requiredPath("archive", "Original files", CheckBuilder.class, (b, p) -> b.archive = p),
                     requiredPath("rrbInput", "RRB JSON directory", CheckBuilder.class, (b, p) -> b.rrb = p),
+                    requiredPath("gerInput", "GER JSON directory", CheckBuilder.class, (b, p) -> b.ger = p),
                     requiredPath("bgsInput", "BGS JSON directory", CheckBuilder.class, (b, p) -> b.bgs = p)),
                 List.of(), """
                 task('check', SoLexCheckInputs) {
                     archive = file('archive')
                     rrbInput = file('rrb')
                     bgsInput = file('bgs')
+                    gerInput = file('ger')
                 }
                 """),
+                importer("ger", "SoLexGerImport", (r, out) ->
+                        GerInput.writeXtf(r.archive(), r.input(), r.models(), out)),
                 importer("rrb", "SoLexRrbImport", (r, out) ->
                         new RrbImporter(r.archive()).writeXtf(r.input(), r.models(), out)),
                 importer("bgs", "SoLexBgsImport", (r, out) ->
@@ -118,6 +129,11 @@ public final class SoLexProvider implements OperationProvider {
         String name = file.getFileName().toString();
         String number = name.substring(4, name.length() - 4);
         String expected = name.startsWith("rrb-") ? "RRB:" + number.replace('-', '/') : "SO:BGS:" + number;
+        if (name.startsWith("ger-")) {
+            String[] parts = number.split("-");
+            if (parts.length != 2) throw new IOException("Invalid GER name " + name);
+            expected = "GER:" + parts[1] + "/" + parts[0];
+        }
         int keys = 0;
         try (var in = Files.newInputStream(file)) {
             var reader = xml.createXMLStreamReader(in);

@@ -21,7 +21,7 @@ final class LegalLookup {
         return Tool.builder("get_rrb_references", Map.<String, Object>of("type", "object",
                 "properties", REFERENCES, "required", List.of("rrb"), "additionalProperties", false))
                 .description("""
-                        Zitate eines RRB mit Auflösungsstatus und allen Zielen. Optional auf element_id
+                        Zitate eines Entscheids mit Auflösungsstatus und allen Zielen. Optional auf element_id
                         einschränken, mit include_children auch Nachkommen. Für BGS-Ziele version_id
                         und element_id aus targets an read_provision übergeben, sofern beide vorliegen.""").build();
     }
@@ -72,10 +72,10 @@ final class LegalLookup {
 
     static boolean exists(Connection db, String rrb, String id) throws SQLException {
         try (var query = db.prepareStatement("""
-                SELECT 1 FROM entscheid d JOIN fassung f ON f.objekt=d.entscheidstamm
+                SELECT 1 FROM decision_lookup d JOIN fassung f ON f.objekt=d.entscheidstamm
                 JOIN quelldokument q ON q.dokumentfassung=f.t_id AND q.rolle='Haupttext'
                 LEFT JOIN gliederungselement g ON g.quelle=q.t_id AND g.t_ili_tid=?::uuid
-                WHERE d.art='RRB' AND d.geschaeftsnummer=? AND (?::uuid IS NULL OR g.t_id IS NOT NULL)
+                WHERE d.decision_key=? AND (?::uuid IS NULL OR g.t_id IS NOT NULL)
                 LIMIT 1""")) {
             query.setString(1, id);
             query.setString(2, rrb);

@@ -7,11 +7,11 @@ import java.util.*;
 
 enum RrbDocument {
     OUTLINE("get_rrb_outline", """
-            Gliederung eines RRB in Lesereihenfolge. Ohne Auswahl das ganze Dokument,
+            Gliederung eines Entscheids in Lesereihenfolge. Ohne Auswahl das ganze Dokument,
             mit element_id oder eindeutiger number das Element und alle Nachkommen.
             Bei Parteivorbringen über parent_id die zugehörige Würdigung suchen."""),
     READ("read_rrb", """
-            Vollständige Originaltexte eines RRB mit Quellenbeleg. Genau eine element_id
+            Vollständige Originaltexte eines Entscheids mit Quellenbeleg. Genau eine element_id
             oder eindeutige number angeben. include_children liefert zusätzlich sämtliche
             Nachkommen, keine Geschwister. Parteivorbringen und Würdigung unterscheiden.""");
 

@@ -1,15 +1,15 @@
 -- Compare one Erwaegung or a Buchstabe within it. IDF uses all RRB, including
 -- citations outside these units. Only resolved BGS provisions enter the score.
 WITH RECURSIVE edges AS (
-    SELECT d.geschaeftsnummer AS rrb, t.aelement AS source_node, c.t_ili_tid AS evidence,
+    SELECT d.decision_key AS rrb, t.aelement AS source_node, c.t_ili_tid AS evidence,
            e.nummer AS bgs, z.referenzierteselement AS node
     FROM verweisziel z JOIN aufloesung a ON a.t_id=z.aufloesungref
     JOIN verweis v ON v.t_id=a.ausgangsverweis AND v.art='Norm'
     JOIN fundstelle c ON c.t_id=v.zitatstelle JOIN textabschnitt t ON t.t_id=c.textquelle
     JOIN gliederungselement g ON g.t_id=t.aelement JOIN quelldokument q ON q.t_id=g.quelle
-    JOIN fassung f ON f.t_id=q.dokumentfassung JOIN entscheid d ON d.entscheidstamm=f.objekt
+    JOIN fassung f ON f.t_id=q.dokumentfassung JOIN decision_lookup d ON d.entscheidstamm=f.objekt
     JOIN erlass e ON e.stamm=z.referenziertesobjekt AND e.sammlung='BGS'
-    WHERE d.art='RRB' AND z.referenzierteselement IS NOT NULL
+    WHERE z.referenzierteselement IS NOT NULL
 ), ancestors AS (
     SELECT node AS origin,node FROM edges
     UNION
@@ -21,7 +21,7 @@ WITH RECURSIVE edges AS (
     FROM edges e JOIN ancestors a ON a.origin=e.node JOIN gliederungselement g ON g.t_id=a.node
     WHERE g.art IN ('Paragraph','Artikel')
 ), weights AS (
-    SELECT label, ln((SELECT count(*)::numeric FROM entscheid WHERE art='RRB')
+    SELECT label, ln((SELECT count(*)::numeric FROM entscheid)
                      / count(DISTINCT rrb)) AS idf
     FROM citations GROUP BY label
 ), owners AS (
@@ -68,6 +68,7 @@ WITH RECURSIVE edges AS (
     ORDER BY p.rrb,p.similarity DESC,string_to_array(g.pfad,'/')::integer[]
 )
 SELECT b.*,d.entscheiddatum AS decision_date,f.titel AS title
-FROM best b JOIN entscheid d ON d.geschaeftsnummer=b.rrb AND d.art='RRB'
+FROM best b JOIN decision_lookup d ON d.decision_key=b.rrb
 JOIN fassung f ON f.objekt=d.entscheidstamm
-ORDER BY similarity DESC, decision_date DESC, rrb LIMIT 10;
+WHERE coalesce(d.decision_key = ANY(CAST(:allowed AS text[])), true)
+ORDER BY similarity DESC, decision_date DESC NULLS LAST, rrb LIMIT 10;

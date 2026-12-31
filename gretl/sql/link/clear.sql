@@ -14,3 +14,4 @@ DELETE FROM zuordnungsbeleg WHERE t_datasetname='links';
 DELETE FROM fassungsbeleg WHERE t_datasetname='links';
 DELETE FROM verweisziel WHERE t_datasetname='links';
 DELETE FROM aufloesung WHERE t_datasetname='links';
+DELETE FROM publikationsbezug WHERE t_datasetname='links';

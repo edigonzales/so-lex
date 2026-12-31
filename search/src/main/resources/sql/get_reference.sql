@@ -6,7 +6,7 @@ SELECT v.t_ili_tid AS reference_id, v.art AS kind, c.t_ili_tid AS evidence_id,
        a.astatus AS status, a.grund AS reason, z.t_ili_tid AS target_id,
        z.zuordnungsregel AS method, z.fassungsbezug AS version_basis,
        e.nummer AS bgs, f.versionskennung AS version, f.t_ili_tid AS version_id,
-       d.geschaeftsnummer AS target_decision, g.t_ili_tid AS element_id,
+       d.decision_key AS target_decision, g.t_ili_tid AS element_id,
        g.art AS element_kind, g.nummer AS element_number, g.pfad AS path,
        k.t_ili_tid AS rule_id, k.kuerzel AS rule_code, k.beleganforderung AS requirement,
        ARRAY(SELECT b.t_ili_tid FROM zuordnungsbeleg u JOIN fundstelle b ON b.t_id=u.belegstelle
@@ -17,7 +17,7 @@ FROM verweis v JOIN fundstelle c ON c.t_id=v.zitatstelle
 LEFT JOIN aufloesung a ON a.ausgangsverweis=v.t_id
 LEFT JOIN verweisziel z ON z.aufloesungref=a.t_id
 LEFT JOIN erlass e ON e.stamm=z.referenziertesobjekt
-LEFT JOIN entscheid d ON d.entscheidstamm=z.referenziertesobjekt
+LEFT JOIN decision_lookup d ON d.entscheidstamm=z.referenziertesobjekt
 LEFT JOIN fassung f ON f.t_id=z.referenziertefassung
 LEFT JOIN gliederungselement g ON g.t_id=z.referenzierteselement
 LEFT JOIN kuerzelregel k ON k.t_id=z.verwendeteregel

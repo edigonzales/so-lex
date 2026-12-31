@@ -5,13 +5,13 @@ WITH pages AS (
 )
 SELECT q.t_id AS doc, q.adresse, q.sha256, f.t_ili_tid AS version_id, f.versionskennung,
        f.gueltigab, least(f.gueltigbisexklusiv, e.aufgehobenab) AS until_date,
-       e.nummer AS bgs, r.geschaeftsnummer AS rrb,
+       e.nummer AS bgs, r.decision_key AS rrb,
        g.t_ili_tid AS element, g.pfad, g.art, g.nummer, g.titel AS heading,
        t.t_ili_tid AS section, t.inhalt, t.seitevon, t.seitebis, p.ranges
 FROM quelldokument q
 JOIN fassung f ON f.t_id = q.dokumentfassung
 LEFT JOIN erlass e ON e.stamm = f.objekt AND e.sammlung = 'BGS'
-LEFT JOIN entscheid r ON r.entscheidstamm = f.objekt AND r.art = 'RRB'
+LEFT JOIN decision_lookup r ON r.entscheidstamm = f.objekt
 JOIN gliederungselement g ON g.quelle = q.t_id
 LEFT JOIN textabschnitt t ON t.aelement = g.t_id
 LEFT JOIN pages p ON p.abschnitt = t.t_id

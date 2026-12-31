@@ -46,7 +46,8 @@ final class Citations {
             + "|(?<old>\\d+) vom (?<date>" + DATE + "))"
             + "|\\bBGE (?<report>" + REPORT + "(?: *ff?\\.)?(?:, " + REPORT + ")*)" + PAGE
             + "|(?:(?<= und )|(?<=, ))(?<nextBand>" + REPORT + ")(?= E\\.)"
-            + "|\\b(?<seriesName>SOG|BVGE) (?<year>[12]\\d{3})(?: Nr\\. *| */ *)(?<issue>\\d+)\\b" + PAGE
+            + "|\\bGER (?<gerIssue>\\d+) */ *(?<gerYear>[12]\\d{3})\\b"
+            + "|\\b(?<seriesName>SOG|BVGE|GER) (?<year>[12]\\d{3})(?: Nr\\. *| */ *)(?<issue>\\d+)\\b" + PAGE
             + "|\\b(?<court>\\d[A-Z]{1,3}_ *\\d+ */ *\\d{4}|(?:VWBES|VB)[. ]\\d{4}\\.\\d+|[A-G]-\\d+/\\d{4})\\b" + WHEN
             + "|\\b(?<prefix>Ziff\\.|Ziffern?|Erw\\.|E\\.) *(?<paths>" + PATH
             + "(?:" + SEP + "(?!" + REPORT + ")" + PATH + ")*)(?![\\p{L}\\d])(?: (?<follow>ff?)\\.)?" + PAGE
@@ -63,6 +64,7 @@ final class Citations {
     private static final DateTimeFormatter GERMAN = DateTimeFormatter.ofPattern("d. MMMM uuuu", Locale.GERMAN)
             .withResolverStyle(ResolverStyle.STRICT);
 
+    private final String ownRrb;
     private final SourceText.Reading reading;
     private final String text;
     private final List<Hit> hits = new ArrayList<>();
@@ -70,14 +72,19 @@ final class Citations {
     private int previousEnd;
     private int previousGroup;
 
-    private Citations(SourceText source) {
+    private Citations(SourceText source, GerInput ger) {
+        ownRrb = ger != null && ger.type().equals("RRB") ? ger.number() : null;
         reading = source.reading();
         text = reading.text();
     }
 
     static List<Hit> scan(SourceText source, Set<String> headings) {
-        var scanner = new Citations(source);
-        scanner.find(headings);
+        return scan(source, headings, null);
+    }
+
+    static List<Hit> scan(SourceText source, Set<String> headings, GerInput ger) {
+        var scanner = new Citations(source, ger);
+        scanner.find(headings, ger == null ? null : ger.publication());
         return scanner.hits;
     }
 
@@ -86,7 +93,7 @@ final class Citations {
         return reading.original(text.codePointCount(0, from), text.codePointCount(0, to));
     }
 
-    private void find(Set<String> headings) {
+    private void find(Set<String> headings, String publication) {
         Matcher m = START.matcher(text);
         while (m.find(end)) {
             start = m.start();
@@ -118,7 +125,12 @@ final class Citations {
                     String[] parts = bge.group().split(" ");
                     add(new Publication("BGE", parts[0], parts[1], parts[2], null, null), null, -1);
                 }
+            } else if (m.group("gerIssue") != null) {
+                if ((m.group("gerIssue") + "/" + m.group("gerYear")).equals(publication)) continue;
+                add(new Publication("GER", null, null, null, m.group("gerYear"), m.group("gerIssue")), null, -1);
             } else if (m.group("seriesName") != null) {
+                if ("GER".equals(m.group("seriesName"))
+                        && (m.group("issue") + "/" + m.group("year")).equals(publication)) continue;
                 add(new Publication(m.group("seriesName"), null, null, null, m.group("year"), m.group("issue")), null, -1);
             } else if (m.group("prefix") != null) {
                 locations(m);
@@ -142,7 +154,9 @@ final class Citations {
     }
 
     private void rrb(String number) {
-        add(new Decision("RRB", number.replace(" ", ""), "Regierungsrat"), null, -1);
+        // The closing attribution identifies the published decision itself.
+        String id = number.replace(" ", "");
+        if (!id.equals(ownRrb)) add(new Decision("RRB", id, "Regierungsrat"), null, -1);
     }
 
     private void court(String raw) {

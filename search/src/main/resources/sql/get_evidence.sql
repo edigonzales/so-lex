@@ -2,7 +2,7 @@
 WITH input AS (
     SELECT CAST(:evidence_id AS uuid) AS id, greatest(0,coalesce(CAST(:context AS integer),120)) AS radius
 )
-SELECT c.t_ili_tid AS evidence_id, d.geschaeftsnummer AS rrb, e.nummer AS bgs,
+SELECT c.t_ili_tid AS evidence_id, d.decision_key AS rrb, e.nummer AS bgs,
        f.versionskennung AS version, f.t_ili_tid AS version_id, f.titel AS title, g.t_ili_tid AS element_id,
        g.nummer AS section, g.titel AS heading,
        parent.t_ili_tid AS parent_id, parent.nummer AS parent_number, parent.titel AS parent_heading,
@@ -17,4 +17,4 @@ FROM input p JOIN fundstelle c ON c.t_ili_tid=p.id
 JOIN textabschnitt t ON t.t_id=c.textquelle JOIN gliederungselement g ON g.t_id=t.aelement
 LEFT JOIN gliederungselement parent ON parent.t_id=g.elternteil
 JOIN quelldokument q ON q.t_id=g.quelle JOIN fassung f ON f.t_id=q.dokumentfassung
-LEFT JOIN entscheid d ON d.entscheidstamm=f.objekt LEFT JOIN erlass e ON e.stamm=f.objekt;
+LEFT JOIN decision_lookup d ON d.entscheidstamm=f.objekt LEFT JOIN erlass e ON e.stamm=f.objekt;

@@ -16,19 +16,23 @@ record SearchRrb(FullText index, Database database) {
         Map<String, Object> schema = Map.of("type", "object", "properties", properties,
                 "required", List.of("query"), "additionalProperties", false);
         return Tool.builder("search_rrb", schema).description("""
-                Volltextsuche in Solothurner Regierungsratsbeschlüssen. Pro RRB bis zu drei
-                verschiedene Gliederungselemente. Mit rrb nur diesen Beschluss durchsuchen,
+                Volltextsuche in Solothurner Entscheiden. Pro Entscheid bis zu drei
+                verschiedene Gliederungselemente. Mit Dokumentauswahl nur diesen Entscheid durchsuchen,
                 optional ab number oder element_id inklusive aller Nachkommen. limit zählt
                 dann Gliederungselemente statt Beschlüsse, total_matches alle passenden Elemente.
                 Auszüge sind Suchhinweise und können
                 Parteivorbringen enthalten. Vor fachlichen Aussagen die massgebende
-                Originalstelle anhand von RRB und element_id mit read_rrb nachlesen.""").build();
+                Originalstelle anhand von decision_id und element_id mit read_decision nachlesen.""").build();
     }
 
     private record Metadata(String number, String date, String title, String digest,
                             String norm, String heading, String role, String parentId, String parentNumber, String parentHeading) {}
 
     Map<String, Object> call(Map<String, Object> args) throws SQLException, IOException {
+        return call(args, null);
+    }
+
+    Map<String, Object> call(Map<String, Object> args, Set<String> allowed) throws SQLException, IOException {
         if (args == null
                 || !(args.get("query") instanceof String query) || query.isBlank()
                 || !(args.getOrDefault("limit", 10) instanceof Number limit)
@@ -46,7 +50,7 @@ record SearchRrb(FullText index, Database database) {
         List<FullText.Decision> decisions;
         int total = 0;
         if (rrb == null) {
-            decisions = index.decisions(query, null, limit.intValue());
+            decisions = index.decisions(query, null, limit.intValue(), allowed);
         } else {
             String path = null;
             if (number != null || id != null) {
@@ -124,7 +128,7 @@ record SearchRrb(FullText index, Database database) {
             statement.setArray(1, db.createArrayOf("uuid", ids));
             try (var rs = statement.executeQuery()) {
                 while (rs.next()) {
-                    var value = new Metadata(rs.getString("geschaeftsnummer"), rs.getString("entscheiddatum"),
+                    var value = new Metadata(rs.getString("decision_key"), rs.getString("entscheiddatum"),
                             rs.getString("titel"), rs.getString("sha256"), rs.getString("nummer"),
                             rs.getString("heading"), rs.getString("abschnittsrolle"),
                             rs.getString("parent_id"), rs.getString("parent_number"), rs.getString("parent_heading"));

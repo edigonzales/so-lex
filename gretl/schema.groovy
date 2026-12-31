@@ -26,7 +26,13 @@ task('createSchema', Ili2pgImportSchema, dependsOn: 'checkSchema') {
     createImportTabs = true
 }
 
-task('initLinks', Ili2pgImport, dependsOn: 'createSchema') {
+task('decisionLookup', SqlExecutor, dependsOn: 'createSchema') {
+    database = 'solex'
+    scripts = [file('sql/create_views.sql')]
+    sqlParameters = [dbSchema: parameter('dbSchema')]
+}
+
+task('initLinks', Ili2pgImport, dependsOn: 'decisionLookup') {
     database = 'solex'
     schema = parameter('dbSchema')
     modelNames = [model]

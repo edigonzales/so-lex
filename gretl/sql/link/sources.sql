@@ -7,7 +7,6 @@ WITH documents AS MATERIALIZED (
     SELECT q.t_id AS doc, d.entscheidstamm AS origin, d.entscheiddatum AS day
     FROM entscheid d JOIN fassung f ON f.objekt=d.entscheidstamm
     JOIN quelldokument q ON q.dokumentfassung=f.t_id
-    WHERE d.art='RRB'
 )
 SELECT v.*, d.origin, d.day,
        coalesce(v.sammlung, l.sammlung) AS collection,

@@ -3,7 +3,7 @@
 
 def check_decisions(call):
     def find(**args):
-        return call("find_rrb_by_decision", **args)
+        return call("find_decisions_by_decision", **args)
 
     court = dict(court="Bundesgericht", decision_number="1C_180/2022")
     for filters, count, pages in [({}, 15, [6, 128, 139]), ({"consideration": "3.1.2"}, 13, [6])]:

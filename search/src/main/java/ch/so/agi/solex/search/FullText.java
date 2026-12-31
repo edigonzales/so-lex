@@ -65,8 +65,14 @@ public final class FullText implements AutoCloseable {
     }
 
     public List<Decision> decisions(String text, String excludeNumber, int limit) throws IOException {
+        return decisions(text, excludeNumber, limit, null);
+    }
+
+    public List<Decision> decisions(String text, String excludeNumber, int limit, Set<String> allowed) throws IOException {
         if (corpus != Corpus.RRB) throw new IllegalStateException("Requires RRB index");
         var query = terms(text);
+        if (allowed != null) query.add(new TermInSetQuery("number", allowed.stream()
+                .map(org.apache.lucene.util.BytesRef::new).toList()), BooleanClause.Occur.FILTER);
         if (excludeNumber != null) query.add(new TermQuery(new Term("number", excludeNumber)), BooleanClause.Occur.MUST_NOT);
         return grouped(query.build(), limit, 3).stream()
                 .map(hits -> new Decision(hits.getFirst().number(), hits)).toList();

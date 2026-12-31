@@ -48,8 +48,11 @@ public record RrbText(int pageCount, List<Section> sections, List<PageNotice> pa
     }
 
     static RrbText assemble(PdfExtractor.Profile profile) {
+        return assemble(profile, StructureBuilder.build(profile));
+    }
+
+    static RrbText assemble(PdfExtractor.Profile profile, StructureBuilder.Structure structure) {
         var notices = notices(profile);
-        var structure = StructureBuilder.build(profile);
         var headings = structure.nodes();
         var lines = profile.lines();
         var sections = new ArrayList<Section>();

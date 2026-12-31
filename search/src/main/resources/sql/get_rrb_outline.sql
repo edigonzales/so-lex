@@ -3,10 +3,10 @@ WITH input AS (
 ), nodes AS (
     SELECT g.t_id, g.t_ili_tid AS element_id, g.elternteil, g.pfad AS path,
            g.art AS kind, g.nummer AS number, g.titel AS title, g.abschnittsrolle AS role
-    FROM entscheid d JOIN fassung f ON f.objekt=d.entscheidstamm
+    FROM decision_lookup d JOIN fassung f ON f.objekt=d.entscheidstamm
     JOIN quelldokument q ON q.dokumentfassung=f.t_id AND q.rolle='Haupttext'
     JOIN gliederungselement g ON g.quelle=q.t_id
-    WHERE d.art='RRB' AND d.geschaeftsnummer=CAST(:rrb AS text)
+    WHERE d.decision_key=CAST(:rrb AS text)
 ), selection AS (
     SELECT count(*) AS n, min(g.path) AS path FROM nodes g CROSS JOIN input p
     WHERE (p.id IS NULL OR g.element_id=p.id) AND (p.number IS NULL OR g.number=p.number)

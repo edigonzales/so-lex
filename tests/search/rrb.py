@@ -24,7 +24,7 @@ def inventory():
     verify('rrb_metadata', DECISIONS, 150, 'r.rrb',
            'r.rrb=pilot.geschaeftsnummer AND r.decision_date=pilot.entscheiddatum AND r.total=1',
            rrb='pilot.geschaeftsnummer', title='NULL', department='NULL',
-           from_date='NULL', to_date='NULL', page='NULL')
+           from_date='NULL', to_date='NULL', allowed='NULL', page='NULL')
     verify('get_rrb_documents', DECISIONS, 309, 'r.document_id',
            'r.rrb=pilot.geschaeftsnummer AND length(r.source_sha256)=64 AND r.source_url IS NOT NULL',
            rrb='pilot.geschaeftsnummer')
@@ -43,7 +43,10 @@ def inventory():
     check(len(passages) == len(originals) == 5772 and all(r['ok'] for r in passages)
           and {r['text_id']: r['original'] for r in passages} == {r['text_id']: r['original'] for r in originals},
           'read_rrb all 5772 original texts and source hashes')
-    verify('get_rrb_references', DECISIONS, 12982, 'r.reference_id',
+    # The previous 12,982 citations plus 26 explicit GER citations.
+    check(rows("SELECT count(*) AS n FROM verweis WHERE entscheidsammlung='GER'") == [{"n": 26}],
+          '26 GER citations in the original RRB pilot')
+    verify('get_rrb_references', DECISIONS, 13008, 'r.reference_id',
            """r.rrb=pilot.geschaeftsnummer AND r.status IS NOT NULL
            AND (r.target_count>0)=(r.status IN ('Aufgeloest','TeilweiseAufgeloest'))""",
            rrb='pilot.geschaeftsnummer', element_id='NULL', full_context='false')
@@ -53,9 +56,9 @@ def inventory():
         sum(cardinality(r.supporting_versions)) AS versions,
         count(*) FILTER (WHERE r.status='Mehrdeutig' AND r.target_id IS NULL) AS ambiguous""",
                    reference_id='src.t_ili_tid')
-    check(stats == dict(refs=12982, targets=4670, evidence=4054, versions=434, ambiguous=5),
+    check(stats == dict(refs=13008, targets=4670, evidence=4054, versions=434, ambiguous=5),
           f'get_reference {stats}')
-    verify('get_evidence', 'fundstelle src', 29868, 'r.evidence_id',
+    verify('get_evidence', 'fundstelle src', 29894, 'r.evidence_id',
            """r.verified AND r.literal=src.wortlaut AND r.source_url IS NOT NULL
            AND (r.rrb IS NULL OR r.page_from<=r.page_to)""",
            evidence_id='src.t_ili_tid', context='0')
@@ -70,7 +73,7 @@ def inventory():
         JOIN gliederungselement g ON g.t_id=t.aelement JOIN quelldokument q ON q.t_id=g.quelle
         JOIN fassung f ON f.t_id=q.dokumentfassung JOIN entscheid d ON d.entscheidstamm=f.objekt
         WHERE d.art='RRB'""")
-    check(pages['total'] == pages['valid'] == 13313, f"RRB evidence pages {pages}")
+    check(pages['total'] == pages['valid'] == 13339, f"RRB evidence pages {pages}")
     verify('find_rrb_by_decision', DECISIONS, 48, 'r.target_id',
            'r.rrb<>pilot.geschaeftsnummer', rrb='pilot.geschaeftsnummer',
            **dict.fromkeys(DECISION_DEFAULTS, 'NULL'))
@@ -81,7 +84,7 @@ def inventory():
 
 def graph():
     result = batch('related_rrb', DECISIONS, 'pilot.geschaeftsnummer AS origin,r.*',
-                   rrb='pilot.geschaeftsnummer')
+                   allowed='NULL', rrb='pilot.geschaeftsnummer')
     pairs = set()
     for r in result:
         pair = (r['origin'], r['rrb'])
@@ -99,7 +102,7 @@ def sections():
     origin = '2024/460'
     outline = run('get_rrb_outline', rrb=origin, number=None, element_id=None)
     source, = [r for r in outline if r['number'] == '3.2.2.3']
-    hits = run('related_sections', rrb=origin, element_id=source['element_id'])
+    hits = run('related_sections', allowed=None, rrb=origin, element_id=source['element_id'])
     check([r['rrb'] for r in hits] == [
         '2024/221', '2023/1123', '2023/848', '2026/1476', '2025/2198',
         '2022/1920', '2022/1663', '2022/1039', '2023/219', '2018/1117'],
@@ -123,18 +126,18 @@ def sections():
     for side, rrb in [('source_evidence', origin), ('related_evidence', first['rrb'])]:
         item, = run('get_evidence', evidence_id=first['shared'][0][side], context=0)
         check(item['verified'] and item['rrb'] == rrb, f'Verified {side}')
-    reverse = run('related_sections', rrb=first['rrb'], element_id=first['element_id'])
+    reverse = run('related_sections', allowed=None, rrb=first['rrb'], element_id=first['element_id'])
     check(any(r['element_id'] == source['element_id'] and r['similarity'] == first['similarity']
               for r in reverse), 'Letter as input and symmetric similarity')
-    check(not run('related_sections', rrb=origin, element_id=first['element_id'])
-          and not run('related_sections', rrb=origin, element_id=outline[0]['element_id']),
+    check(not run('related_sections', allowed=None, rrb=origin, element_id=first['element_id'])
+          and not run('related_sections', allowed=None, rrb=origin, element_id=outline[0]['element_id']),
           'Foreign element and non-section rejected')
 
 
 def examples():
     def metadata(**filters):
         return run('rrb_metadata', **(dict(rrb=None, title=None, from_date=None, to_date=None,
-                                          department=None, page=None) | filters))
+                                          department=None, allowed=None, page=None) | filters))
 
     pages = [r for page in range(1, 16) for r in metadata(page=page)]
     check(len(pages) == len({r['rrb'] for r in pages}) == 150 and
@@ -183,13 +186,13 @@ def examples():
         check(target in both and detail['element_number']==paragraph and detail['status']=='Aufgeloest'
               and detail['target_id']==target['target_id'] and target['page_from']==2,
               f'IVöB paragraph {paragraph} and reverse lookup')
-    check(not run('related_rrb', rrb='1900/0'), 'Unknown decision has no related decisions')
-    ranked = run('related_rrb', rrb='2024/460')
+    check(not run('related_rrb', allowed=None, rrb='1900/0'), 'Unknown decision has no related decisions')
+    ranked = run('related_rrb', allowed=None, rrb='2024/460')
     check([r['rrb'] for r in ranked] == [
         '2023/1123', '2022/1663', '2026/1476', '2024/221', '2022/282',
         '2025/2198', '2023/848', '2024/541', '2024/260', '2022/1039'],
         'Document IDF promotes Gunzgen above Härkingen')
-    tied = run('related_rrb', rrb='2023/848')[-2:]
+    tied = run('related_rrb', allowed=None, rrb='2023/848')[-2:]
     check([r['rrb'] for r in tied] == ['2026/1247', '2021/358']
           and tied[0]['idf_score'] == tied[1]['idf_score'], 'Document IDF tie resolved by date')
     top = ranked[0]

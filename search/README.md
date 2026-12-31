@@ -67,7 +67,15 @@ Inhaltsverzeichnisse. Für den Wortlaut prüft sie pro Fassung die erste
 nummerierte Norm in Dokumentreihenfolge, ersatzweise den Status bei
 fehlender Struktur. Einzelne Referenzfälle ergänzen diesen technischen Test.
 
-## B · RRB finden und lesen
+## B · Entscheide finden und lesen
+
+Die bestehenden SQL-Dateinamen und der Parameter :rrb bleiben erhalten.
+Der interne Schlüssel der View decision_lookup lautet beispielsweise
+2024/460 für einen RRB oder GER:4/2014 für eine Publikation. Bei rrb_metadata,
+related_rrb und related_sections beschränkt :allowed die Treffer auf ein
+text[] mit diesen Schlüsseln. NULL lässt sämtliche Entscheide zu.
+Die folgenden Beispiele und Rangfolgen beziehen sich auf den Pilotbestand vor
+der [Erweiterung um GER](../docs/ger.md).
 
 Alle folgenden Dateien liegen im [gleichen SQL-Verzeichnis](src/main/resources/sql).
 Sie lesen direkt aus dem Fachschema. In DBeaver die SQL-Datei öffnen, das

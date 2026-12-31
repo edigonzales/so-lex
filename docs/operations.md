@@ -63,6 +63,7 @@ Dort bleiben die CSV-Inventare und die Eingabeverzeichnisse `rrb/` und
 
 | Auswahl | Zusätzliche Parameter |
 |---|---|
+| `source=ger` | [BJD-Katalog, separate Ablage und Nachführung](ger.md) |
 | `source=rrb` | `rrbNumbers=2024/460,2017/1940` oder `fromDate=2024-03-01` und `toDate=2024-03-31` |
 | `source=bgs` | Optional `bgsNumbers=711.1,131.45`, sonst alle Erlasse |
 | `source=both` (Standard) | RRB-Auswahl und optional BGS-Nummern |
@@ -80,10 +81,10 @@ GRETL führt die benötigten Vorgänger mit aus.
 
 | Ziel | Ergebnis |
 |---|---|
-| `rrbInventory`, `bgsInventory` | Vollständiger CSV-Export der jeweiligen Quelle |
-| `fetchRrb`, `fetchBgs` | Archivierte Originale und JSON-Dateien für die Auswahl |
+| `rrbInventory`, `bgsInventory`, `gerInventory` | Vollständiger CSV-Export der jeweiligen Quelle |
+| `fetchRrb`, `fetchBgs`, `fetchGer` | Archivierte Originale und JSON-Dateien für die Auswahl |
 | `checkInputs` | Gemeinsame Prüfung der ausgewählten Eingaben vor der Extraktion |
-| `rrb`, `bgs` | XTF-Dateien der jeweiligen Quelle nach gemeinsamer Prüfung |
+| `rrb`, `bgs`, `ger` | XTF-Dateien der jeweiligen Quelle nach gemeinsamer Prüfung |
 | `transfers` | Sortierte Dateiliste. Bei leerer Liste endet der Job mit `NO_DATA`. |
 | `validate` | Gemeinsame Prüfung aller Transfers mit IliValidator |
 | `load` (Standard) | Links leeren, validierte Dateien mit Ili2pgReplace laden und alle Links neu aufbauen |

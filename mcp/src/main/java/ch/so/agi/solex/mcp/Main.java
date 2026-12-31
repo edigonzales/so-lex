@@ -27,11 +27,11 @@ public final class Main {
         var builder = McpServer.sync(new StdioServerTransportProvider(json))
                 .serverInfo("so-lex", "0.1.0")
                 .capabilities(ServerCapabilities.builder().tools(false).build());
-        if (search != null) {
-            var tool = new SearchRrb(search, db);
-            builder.toolCall(SearchRrb.definition(), (exchange, request) ->
-                    invoke("search_rrb", () -> tool.call(request.arguments()),
-                            "Expected a non-empty query and an optional integer limit from 1 to 10."));
+        for (var tool : DecisionTools.tools(db, search)) {
+            var definition = tool.definition();
+            builder.toolCall(definition, (exchange, request) ->
+                    invoke(definition.name(), () -> tool.call(db, request.arguments()),
+                            "Invalid or conflicting selectors for " + definition.name()));
         }
         for (var tool : Bgs.values()) {
             if (tool == Bgs.SEARCH && bgs == null) continue;
@@ -39,33 +39,9 @@ public final class Main {
                     invoke(tool.toolName(), () -> tool.call(db, bgs, request.arguments()),
                             "Invalid arguments for " + tool.toolName()));
         }
-        builder.toolCall(RrbCatalog.metadataTool(), (exchange, request) ->
-                invoke("rrb_metadata", () -> RrbCatalog.metadata(db, request.arguments()),
-                        "Expected optional metadata filters, inclusive ISO dates and page >= 1."));
-        builder.toolCall(RrbCatalog.documentsTool(), (exchange, request) ->
-                invoke("get_rrb_documents", () -> RrbCatalog.documents(db, request.arguments()),
-                        "Expected a non-empty rrb."));
-        for (var document : RrbDocument.values()) {
-            builder.toolCall(document.definition(), (exchange, request) ->
-                    invoke(document.name(), () -> document.call(db, request.arguments()),
-                            "Invalid arguments. Check rrb and the number or element_id selector."));
-        }
-        builder.toolCall(LegalLookup.referencesTool(), (exchange, request) ->
-                invoke("get_rrb_references", () -> LegalLookup.references(db, request.arguments()),
-                        "Expected rrb, optional element_id and optional boolean include_children."));
         builder.toolCall(LegalLookup.provisionTool(), (exchange, request) ->
                 invoke("read_provision", () -> LegalLookup.provision(db, request.arguments()),
                         "Expected version_id and either element_id or a provision address."));
-        for (var tool : Incoming.values()) {
-            builder.toolCall(tool.definition(), (exchange, request) ->
-                    invoke(tool.name(), () -> tool.call(db, request.arguments()),
-                            "Invalid arguments for " + tool.name()));
-        }
-        for (var tool : Related.values()) {
-            builder.toolCall(tool.definition(), (exchange, request) ->
-                    invoke(tool.name(), () -> tool.call(db, request.arguments()),
-                            "Invalid arguments for " + tool.name()));
-        }
         var server = builder.build();
         Runtime.getRuntime().addShutdownHook(new Thread(() -> {
             server.close();

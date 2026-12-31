@@ -1,6 +1,7 @@
 # SO-LEX
 
-SO-LEX verbindet Solothurner Regierungsratsbeschlüsse (RRB) mit den zitierten
+SO-LEX verbindet Solothurner Regierungsratsbeschlüsse (RRB) und öffentliche
+GER-Publikationen des BJD mit den zitierten
 Bestimmungen der Bereinigten Gesetzessammlung (BGS). Die Recherche funktioniert
 lokal über SQL, Lucene und einen MCP-Server. Sie benötigt weder ein Sprachmodell
 noch eine Weboberfläche.
@@ -19,7 +20,7 @@ zur Bestimmung in der am Entscheiddatum gültigen Fassung.
 ## Datenfluss
 
 1. GRETL vergleicht amtliche Quellen mit dem PostgreSQL-Inventar und archiviert die Originale.
-2. Die Java-Importer erzeugen pro RRB und pro vollständigem Erlass ein XTF.
+2. Die Java-Importer erzeugen pro RRB, GER-Publikation und vollständigem Erlass ein XTF.
 3. GRETL validiert die Dateien und ersetzt die betroffenen Datasets mit ili2pg.
 4. Der SQL-Linker berechnet die Verweise. GRETL baut mit `reindex` die Lucene-Indizes auf.
 5. Der MCP-Server liest Fachdaten aus PostgreSQL und öffnet die Indizes für die Volltextsuche.
@@ -27,6 +28,7 @@ zur Bestimmung in der am Entscheiddatum gültigen Fassung.
 ## Dokumentation
 
 - [INTERLIS-Modell und Dataset-Austausch](docs/model.md)
+- [79 öffentliche GER importieren und prüfen](docs/ger.md)
 - [Importer](docs/import.md) und [JSON- und CSV-Beispiele](docs/examples/README.md)
 - [Betrieb, Nachführung und Wiederanlauf](docs/operations.md)
 - [Kürzelregister und SQL-Linker](docs/linker.md)

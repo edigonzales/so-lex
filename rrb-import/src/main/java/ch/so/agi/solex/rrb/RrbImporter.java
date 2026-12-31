@@ -23,7 +23,7 @@ import static ch.so.agi.solex.rrb.RrbInput.Role.*;
 
 /** Checks the entire selection before extracting the first PDF. */
 public final class RrbImporter {
-    private static final JsonMapper JSON = JsonMapper.builder()
+    static final JsonMapper JSON = JsonMapper.builder()
             .enable(StreamReadFeature.STRICT_DUPLICATE_DETECTION)
             .enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS)
             .enable(DeserializationFeature.FAIL_ON_NUMBERS_FOR_ENUMS)
@@ -183,7 +183,7 @@ public final class RrbImporter {
         errors.add("Invalid " + field);
     }
 
-    private static String digest(Path file) throws IOException {
+    static String digest(Path file) throws IOException {
         try {
             var digest = MessageDigest.getInstance("SHA-256");
             try (var in = new java.security.DigestInputStream(Files.newInputStream(file), digest)) {

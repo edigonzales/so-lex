@@ -7,7 +7,7 @@ parameter('runDir', type: 'path', description: 'New run directory or prepared in
 parameter('archive', type: 'path', description: 'Shared originals archive for document jobs')
 parameter('dryRun', type: 'boolean', defaultValue: true, description: 'Preview archive or index cleanup')
 parameter('cleanupReport', type: 'path', description: 'Archive cleanup preview CSV')
-parameter('source', defaultValue: 'both', description: 'rrb, bgs or both')
+parameter('source', defaultValue: 'both', description: 'rrb, bgs, ger or both')
 parameter('prepared', type: 'boolean', defaultValue: false, description: 'Use existing JSON inputs')
 parameter('rrbNumber', description: 'Single confirmed RRB withdrawal (YYYY/N)')
 parameter('rrbNumbers', description: 'Comma-separated decision numbers')
@@ -49,11 +49,11 @@ action('prepare', dependsOn: 'checkSchema') {
     if (parameter('runDir') == null || parameter('archive') == null)
         throw new IllegalArgumentException('Document jobs require runDir and archive')
     def source = parameter('source')
-    if (!(source in ['rrb', 'bgs', 'both']))
-        throw new IllegalArgumentException('Expected source=rrb, bgs or both')
+    if (!(source in ['rrb', 'bgs', 'both', 'ger']))
+        throw new IllegalArgumentException('Expected source=rrb, bgs, ger or both')
     def rrbFilter = parameter('rrbNumbers') != null || parameter('fromDate') != null || parameter('toDate') != null
     def bgsFilter = parameter('bgsNumbers') != null
-    if ((source == 'rrb' && bgsFilter) || (source == 'bgs' && rrbFilter))
+    if ((source == 'ger' && (rrbFilter || bgsFilter)) || (source == 'rrb' && bgsFilter) || (source == 'bgs' && rrbFilter))
         throw new IllegalArgumentException('Filter does not match selected source')
     def dir = parameter('runDir')
     if (parameter('prepared')) {
@@ -69,7 +69,7 @@ def query = { template, target, schema ->
 }
 
 task('rrbInventory', CsvExport, dependsOn: 'prepare',
-        when: { !parameter('prepared') && parameter('source') != 'bgs' }) {
+        when: { !parameter('prepared') && parameter('source') in ['rrb', 'both'] }) {
     database = 'solex'
     sqlFile = query(file('sql/rrb_inventory.sql'), workPath('rrb.sql'), parameter('dbSchema'))
     dataFile = parameter('runDir').resolve('rrb-inventory.csv')
@@ -79,7 +79,7 @@ task('rrbInventory', CsvExport, dependsOn: 'prepare',
 }
 
 task('bgsInventory', CsvExport, dependsOn: 'prepare',
-        when: { !parameter('prepared') && parameter('source') != 'rrb' }) {
+        when: { !parameter('prepared') && parameter('source') in ['bgs', 'both'] }) {
     database = 'solex'
     sqlFile = query(file('sql/bgs_inventory.sql'), workPath('bgs.sql'), parameter('dbSchema'))
     dataFile = parameter('runDir').resolve('bgs-inventory.csv')
@@ -101,7 +101,7 @@ task('cleanupArchive', SoLexArchiveCleanup, dependsOn: ['rrbInventory', 'bgsInve
 }
 
 task('fetchRrb', SoLexRrbFetch, dependsOn: 'rrbInventory',
-        when: { !parameter('prepared') && parameter('source') != 'bgs' }) {
+        when: { !parameter('prepared') && parameter('source') in ['rrb', 'both'] }) {
     inventory = result('rrbInventory').file
     archive = parameter('archive')
     output = parameter('runDir').resolve('rrb')
@@ -115,7 +115,7 @@ task('fetchRrb', SoLexRrbFetch, dependsOn: 'rrbInventory',
 }
 
 task('fetchBgs', SoLexBgsFetch, dependsOn: 'bgsInventory',
-        when: { !parameter('prepared') && parameter('source') != 'rrb' }) {
+        when: { !parameter('prepared') && parameter('source') in ['bgs', 'both'] }) {
     inventory = result('bgsInventory').file
     archive = parameter('archive')
     output = parameter('runDir').resolve('bgs')
@@ -126,30 +126,60 @@ task('fetchBgs', SoLexBgsFetch, dependsOn: 'bgsInventory',
     offline = parameter('offline')
 }
 
-task('checkInputs', SoLexCheckInputs, dependsOn: ['fetchRrb', 'fetchBgs']) {
-    archive = parameter('archive')
-    def dir = parameter('runDir')
-    rrbInput = parameter('source') == 'bgs' ? Files.createDirectory(workPath('empty-rrb')) : dir.resolve('rrb')
-    bgsInput = parameter('source') == 'rrb' ? Files.createDirectory(workPath('empty-bgs')) : dir.resolve('bgs')
+task('gerInventory', CsvExport, dependsOn: 'prepare',
+        when: { !parameter('prepared') && parameter('source') == 'ger' }) {
+    database = 'solex'
+    sqlFile = query(file('sql/ger_inventory.sql'), workPath('ger.sql'), parameter('dbSchema'))
+    dataFile = parameter('runDir').resolve('ger-inventory.csv')
+    valueSeparator = ','
+    firstLineIsHeader = true
+    encoding = 'UTF-8'
 }
 
-task('rrb', SoLexRrbImport, dependsOn: 'checkInputs', when: { parameter('source') != 'bgs' }) {
+task('fetchGer', SoLexGerFetch, dependsOn: 'gerInventory',
+        when: { !parameter('prepared') && parameter('source') == 'ger' }) {
+    inventory = result('gerInventory').file
+    catalogue = file('ger.tsv')
+    archive = parameter('archive').resolve('ger')
+    output = parameter('runDir').resolve('ger')
+    force = parameter('force')
+    offline = parameter('offline')
+}
+
+task('checkInputs', SoLexCheckInputs, dependsOn: ['fetchRrb', 'fetchBgs', 'fetchGer']) {
+    archive = parameter('archive')
+    def dir = parameter('runDir')
+    def source = parameter('source')
+    gerInput = source == 'ger' ? dir.resolve('ger') : Files.createDirectory(workPath('empty-ger'))
+    rrbInput = source in ['bgs', 'ger'] ? Files.createDirectory(workPath('empty-rrb')) : dir.resolve('rrb')
+    bgsInput = source in ['rrb', 'ger'] ? Files.createDirectory(workPath('empty-bgs')) : dir.resolve('bgs')
+}
+
+task('rrb', SoLexRrbImport, dependsOn: 'checkInputs', when: { parameter('source') in ['rrb', 'both'] }) {
     archive = parameter('archive')
     input = parameter('runDir').resolve('rrb')
     modelDirectory = file('../model')
 }
 
-task('bgs', SoLexBgsImport, dependsOn: 'checkInputs', when: { parameter('source') != 'rrb' }) {
+task('bgs', SoLexBgsImport, dependsOn: 'checkInputs', when: { parameter('source') in ['bgs', 'both'] }) {
     archive = parameter('archive')
     input = parameter('runDir').resolve('bgs')
     modelDirectory = file('../model')
 }
 
-action('transfers', dependsOn: ['rrb', 'bgs']) {
+task('ger', SoLexGerImport, dependsOn: 'checkInputs', when: { parameter('source') == 'ger' }) {
+    archive = parameter('archive').resolve('ger')
+    input = parameter('runDir').resolve('ger')
+    modelDirectory = file('../model')
+}
+
+action('transfers', dependsOn: ['rrb', 'bgs', 'ger']) {
     def files = []
-    if (parameter('source') != 'bgs') files.addAll(result('rrb').files)
-    if (parameter('source') != 'rrb') files.addAll(result('bgs').files)
+    if (parameter('source') == 'ger') files.addAll(result('ger').files)
+    if (parameter('source') in ['rrb', 'both']) files.addAll(result('rrb').files)
+    if (parameter('source') in ['bgs', 'both']) files.addAll(result('bgs').files)
     if (files.isEmpty()) finishJob('No changes')
+    // Keep the transfer order aligned with the dataset names derived by GRETL.
     return files.sort()
 }
 
@@ -178,7 +208,7 @@ task('replaceDocuments', Ili2pgReplace, dependsOn: 'clearLinks') {
 
 // Each SqlExecutor runs all scripts in one transaction. The stand-alone
 // rebuild includes the deletion, so a failed relink preserves the old graph.
-def linkScripts = ['sources', 'laws', 'decisions', 'elements', 'subdivisions', 'store']
+def linkScripts = ['sources', 'laws', 'decisions', 'elements', 'subdivisions', 'store', 'publications']
 
 task('load', SqlExecutor, dependsOn: 'replaceDocuments') {
     database = 'solex'
@@ -216,7 +246,7 @@ task('checkWithdrawal', SqlExecutor, dependsOn: 'checkSchema') {
     if (number == null || !(number ==~ /[0-9]{4}\/[0-9]+/))
         throw new IllegalArgumentException('Withdrawal requires one rrbNumber=YYYY/N')
     if (parameter('rrbNumbers') != null || parameter('fromDate') != null || parameter('toDate') != null ||
-            parameter('bgsNumbers') != null || parameter('source') == 'bgs')
+            parameter('bgsNumbers') != null || parameter('source') in ['bgs', 'ger'])
         throw new IllegalArgumentException('Withdrawal does not accept import filters')
     def dir = parameter('indexDir')
     if (dir == null || (Files.exists(dir) && (!Files.isDirectory(dir) || !Files.isWritable(dir))))

@@ -28,13 +28,13 @@ def call(name, **arguments):
 
 def check(present):
     number = "2023/1122"
-    catalog = call("rrb_metadata")
-    docs = call("get_rrb_documents", rrb=number)
-    local = call("search_rrb", rrb=number, query="Niedergösgen")
-    search = call("search_rrb", query="Niedergösgen")
-    incoming = call("find_rrb_by_decision", rrb=number)
-    outgoing = call("find_rrb_by_decision", rrb="2022/1039")
-    citations = [entry for entry in call("get_rrb_references", rrb="2024/260")["references"]
+    catalog = call("decision_metadata")
+    docs = call("get_decision_documents", rrb=number)
+    local = call("search_decisions", rrb=number, query="Niedergösgen")
+    search = call("search_decisions", query="Niedergösgen")
+    incoming = call("find_decisions_by_decision", rrb=number)
+    outgoing = call("find_decisions_by_decision", rrb="2022/1039")
+    citations = [entry for entry in call("get_decision_references", rrb="2024/260")["references"]
                  if "2023/1122" in entry["literal"] and entry["kind"] == "Entscheid"]
     assert catalog["total"] == (150 if present else 149)
     assert bool(docs["documents"]) == bool(local["results"]) == present

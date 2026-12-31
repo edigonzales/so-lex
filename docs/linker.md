@@ -24,7 +24,7 @@ gesamten Registerinhalt einschliesslich allfälliger Federführungskürzel.
 
 ## Zuordnung und Belege
 
-Pro RRB-Zitat entsteht eine Auflösung. Direkt zugeordnete Erlassnummern
+Für jedes Zitat aus RRB und [GER](ger.md) entsteht eine Auflösung. Direkt zugeordnete Erlassnummern
 haben Vorrang vor den Definitionen im Beschluss und dem Kürzelregister.
 Eine widersprüchliche Definition sperrt den Rückgriff auf das Register.
 Fehlen sowohl eine Definition als auch eine gültige Regel für das vollständige

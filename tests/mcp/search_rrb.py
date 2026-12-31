@@ -41,22 +41,22 @@ def call(request_id, name, **args):
 
 
 def search(request_id, **args):
-    return call(request_id, "search_rrb", **args)["results"]
+    return call(request_id, "search_decisions", **args)["results"]
 
 
 ids = sequence(100)
 
 
 def outline(rrb, **args):
-    return call(next(ids), "get_rrb_outline", rrb=rrb, **args)
+    return call(next(ids), "get_decision_outline", rrb=rrb, **args)
 
 
 def read(rrb, **args):
-    return call(next(ids), "read_rrb", rrb=rrb, **args)
+    return call(next(ids), "read_decision", rrb=rrb, **args)
 
 
 def references(rrb, **args):
-    return call(next(ids), "get_rrb_references", rrb=rrb, **args)
+    return call(next(ids), "get_decision_references", rrb=rrb, **args)
 
 
 def provision(version, **args):
@@ -69,7 +69,7 @@ def bgs(name, **args):
 
 def check_catalog():
     def metadata(**args):
-        return call(next(ids), "rrb_metadata", **args)
+        return call(next(ids), "decision_metadata", **args)
 
     rows = pilot_rows(metadata)
     assert rows == sorted(sorted(rows, key=lambda r: r["rrb"]), key=lambda r: r["date"], reverse=True)
@@ -83,7 +83,7 @@ def check_catalog():
     assert metadata(department="BJD") == metadata(department=match["department"])
     docs = []
     for row in rows:
-        result = call(next(ids), "get_rrb_documents", rrb=row["rrb"])
+        result = call(next(ids), "get_decision_documents", rrb=row["rrb"])
         assert result["status"] == "ok" and result["rrb"] == row["rrb"]
         main, *others = result["documents"]
         assert main["role"] == "Haupttext" and main["source_url"] == row["source_url"]
@@ -96,11 +96,11 @@ def check_catalog():
         docs.extend(result["documents"])
     assert len(docs) == len({d["document_id"] for d in docs}) == 309
     assert all(len(d["source_sha256"]) == 64 and isinstance(d["page_notes"], list) for d in docs)
-    missing = call(next(ids), "get_rrb_documents", rrb="2024/99999")
+    missing = call(next(ids), "get_decision_documents", rrb="2024/99999")
     assert missing["status"] == "not_found" and missing["documents"] == []
     for args in [{"page": 0}, {"page": 1.5}, {"title": " "}, {"from_date": "2021-02-29"},
                  {"to_date": "2022-01-01", "from_date": "2022-01-02"}, {"extra": 1}]:
-        reply = send("tools/call", next(ids), name="rrb_metadata", arguments=args)
+        reply = send("tools/call", next(ids), name="decision_metadata", arguments=args)
         assert "error" in reply or reply["result"]["isError"]
     print("OK 150 RRB, 309 documents, metadata filters and pagination")
     return [row["rrb"] for row in rows]
@@ -217,10 +217,10 @@ def check_navigation():
         assert tool("2022/1248", number="b")["status"] == "ambiguous_element"
         assert tool("2024/260", number="missing")["status"] == "not_found"
         assert tool("2024/260", element_id="1f453e6e-40da-3a56-b1cb-a5d771aef5cd")["status"] == "not_found"
-    for name, args in [("read_rrb", {}), ("read_rrb", {"number": "1", "include_children": "true"}),
-                       ("get_rrb_outline", {"element_id": "bad"}),
-                       ("get_rrb_outline", {"include_children": True}),
-                       ("read_rrb", {"number": "1", "element_id": "1f453e6e-40da-3a56-b1cb-a5d771aef5cd"})]:
+    for name, args in [("read_decision", {}), ("read_decision", {"number": "1", "include_children": "true"}),
+                       ("get_decision_outline", {"element_id": "bad"}),
+                       ("get_decision_outline", {"include_children": True}),
+                       ("read_decision", {"number": "1", "element_id": "1f453e6e-40da-3a56-b1cb-a5d771aef5cd"})]:
         reply = send("tools/call", next(ids), name=name, arguments=dict(rrb="2024/260", **args))
         assert "error" in reply or reply["result"]["isError"]
     assert read("2022/1248", element_id="1f453e6e-40da-3a56-b1cb-a5d771aef5cd")["sections"][0]["heading"] == "Beurteilung durch den Regierungsrat"
@@ -242,9 +242,9 @@ with subprocess.Popen([server], stdin=subprocess.PIPE, stdout=subprocess.PIPE, t
          clientInfo={"name": "pilot", "version": "1"})
     send("notifications/initialized")
     tools = send("tools/list", 2)["result"]["tools"]
-    assert {"rrb_metadata", "get_rrb_documents"} <= {t["name"] for t in tools}
-    assert {"get_evidence", "find_rrb_by_decision", "find_rrb_by_provision"} <= {t["name"] for t in tools}
-    assert {"search_rrb", "get_rrb_outline", "read_rrb", "get_rrb_references", "read_provision"} <= {t["name"] for t in tools}
+    assert {"decision_metadata", "get_decision_documents"} <= {t["name"] for t in tools}
+    assert {"get_evidence", "find_decisions_by_decision", "find_decisions_by_provision"} <= {t["name"] for t in tools}
+    assert {"search_decisions", "get_decision_outline", "read_decision", "get_decision_references", "read_provision"} <= {t["name"] for t in tools}
     assert {"find_law", "get_version", "get_bgs_outline", "search_bgs"} <= {t["name"] for t in tools}
     first = search(3, query=questions[0], limit=1)
     assert first[0]["rrb"] == "2024/260"
@@ -253,9 +253,9 @@ with subprocess.Popen([server], stdin=subprocess.PIPE, stdout=subprocess.PIPE, t
     assert search(4, query="und oder") == []
     for i, invalid in enumerate([{}, {"query": " "}, {"query": "test", "limit": 11},
                                  {"query": "test", "limit": 0}, {"query": "test", "extra": True}], 5):
-        reply = send("tools/call", i, name="search_rrb", arguments=invalid)
+        reply = send("tools/call", i, name="search_decisions", arguments=invalid)
         assert "error" in reply or reply["result"]["isError"]
-    assert {"related_rrb", "related_sections"} <= {t["name"] for t in tools}
+    assert {"related_decisions", "related_sections"} <= {t["name"] for t in tools}
     def lookup(tool, **args):
         return call(next(ids), tool, **args)
 
@@ -266,17 +266,17 @@ with subprocess.Popen([server], stdin=subprocess.PIPE, stdout=subprocess.PIPE, t
     check_incoming(lookup, decisions)
     uid = "00000000-0000-0000-0000-000000000000"
     for name, cases in {
-        "search_rrb": [{"query": "Gehör", "number": "3"}, {"query": "Gehör", "rrb": " "},
+        "search_decisions": [{"query": "Gehör", "number": "3"}, {"query": "Gehör", "rrb": " "},
                        {"query": "Gehör", "rrb": "2024/260", "element_id": "bad"},
                        {"query": "Gehör", "rrb": "2024/260", "number": "3", "element_id": uid}],
-        "related_rrb": [{"rrb": "2024/460", "limit": n} for n in (0, 11, 1.5)] +
+        "related_decisions": [{"rrb": "2024/460", "limit": n} for n in (0, 11, 1.5)] +
                        [{"rrb": "2024/460", "include_evidence": 1}, {"rrb": "2024/460", "number": "1"}],
         "related_sections": [{"rrb": "2024/460"}, {"rrb": "2024/460", "element_id": "bad"},
                              {"rrb": "2024/460", "element_id": uid, "number": "1"}],
-        "find_rrb_by_provision": [{}, {"bgs": "711.1", "kind": "Paragraph"}, {"bgs": "711.1", "paragraph": "4"},
+        "find_decisions_by_provision": [{}, {"bgs": "711.1", "kind": "Paragraph"}, {"bgs": "711.1", "paragraph": "4"},
                                   {"bgs": "711.1", "element_id": uid, "version_id": uid}, {"version_id": uid},
                                   {"bgs": "711.1", "kind": "Section", "number": "23"}],
-        "find_rrb_by_decision": [{"rrb": " "}, {"rrb": "2024/460", "page": 0}, {"rrb": "2024/460", "page": 1.5},
+        "find_decisions_by_decision": [{"rrb": " "}, {"rrb": "2024/460", "page": 0}, {"rrb": "2024/460", "page": 1.5},
                                  {"rrb": "2024/460", "court": "Bundesgericht"}, {"consideration": "1"},
                                  {"decision_number": "1C_180/2022"}, {"rrb": "2024/460", "consideration": ""},
                                  {"collection": "BGE", "volume": 106, "division": "Ia", "page_number": 0},

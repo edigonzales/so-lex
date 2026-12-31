@@ -17,6 +17,10 @@ class SoLexProviderTest {
         var decision = directory.resolve("rrb-2024-460.xtf");
         String key = "<m:Schluessel xmlns:m='urn:model'>RRB:2024/460</m:Schluessel>";
         SoLexProvider.checkKey(xml, Files.writeString(decision, key));
+        var publication = directory.resolve("ger-2014-4.xtf");
+        SoLexProvider.checkKey(xml, Files.writeString(publication, "<Schluessel>GER:4/2014</Schluessel>"));
+        Files.writeString(publication, key);
+        assertThrows(IOException.class, () -> SoLexProvider.checkKey(xml, publication));
         Files.writeString(law, key);
         assertThrows(IOException.class, () -> SoLexProvider.checkKey(xml, law));
         SoLexProvider.checkKey(xml, Files.writeString(law, "<Schluessel>SO:BGS:711.1</Schluessel>"));

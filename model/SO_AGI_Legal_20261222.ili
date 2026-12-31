@@ -89,10 +89,17 @@ VERSION "2026-12-22" =
       Art : MANDATORY Entscheidart;
       !! Kein UNIQUE Art, Geschaeftsnummer. Bei Beschwerdeentscheiden
       !! ist die Eindeutigkeit der Geschaeftsnummer noch offen.
-      Geschaeftsnummer : MANDATORY TEXT*150;
-      Entscheiddatum : MANDATORY INTERLIS.XMLDate;
+      Geschaeftsnummer : TEXT*150;
+      Entscheiddatum : INTERLIS.XMLDate;
       Instanz : Kennung;
       Federfuehrung : TEXT*200;
+      Entscheidsammlung : TEXT*60;
+      Publikationsjahr : 1000 .. 2999;
+      Publikationsnummer : TEXT*100;
+      MANDATORY CONSTRAINT DEFINED(Entscheidsammlung) == DEFINED(Publikationsjahr);
+      MANDATORY CONSTRAINT DEFINED(Publikationsjahr) == DEFINED(Publikationsnummer);
+      MANDATORY CONSTRAINT DEFINED(Geschaeftsnummer) OR DEFINED(Entscheidsammlung);
+      UNIQUE Entscheidsammlung, Publikationsjahr, Publikationsnummer;
     END Entscheid;
 
     ASSOCIATION EntscheidObjekt =
@@ -120,7 +127,7 @@ VERSION "2026-12-22" =
       !! die lueckenlose Reihenfolge ab 1. Klassenuebergreifend im Import pruefen.
       Position : MANDATORY 1 .. 9999999;
       Abschnittsrolle : (Ausgangslage, Sachverhalt, Eintreten, Parteivorbringen,
-        VorbringenVorinstanz, Rechtsgrundlage, Wuerdigung, Kostenfolgen, Dispositiv, Rechtsmittel);
+        VorbringenVorinstanz, Rechtsgrundlage, Wuerdigung, Kostenfolgen, Dispositiv, Rechtsmittel, Leitsatz);
     END Gliederungselement;
 
     ASSOCIATION DokumentGliederung =
@@ -344,7 +351,23 @@ VERSION "2026-12-22" =
 
   TOPIC Links =
     OID AS INTERLIS.UUIDOID;
-    DEPENDS ON Core, Structure, Citations, Register;
+    DEPENDS ON Core, Decisions, Structure, Citations, Register;
+
+    !! Abgeleitete Identität einer Publikation mit ihrem Originalentscheid.
+    !! Eigenständige Publikationen bleiben getrennte Informationsobjekte.
+    CLASS Publikationsbezug =
+      Zuordnungsregel : MANDATORY TEXT*100;
+    END Publikationsbezug;
+
+    ASSOCIATION Publikationszuordnung =
+      Publikation (EXTERNAL) -- {1} SO_AGI_Legal_20261222.Decisions.Entscheid;
+      PublikationszuordnungRef -- {0..1} Publikationsbezug;
+    END Publikationszuordnung;
+
+    ASSOCIATION Originalzuordnung =
+      Originalentscheid (EXTERNAL) -- {1} SO_AGI_Legal_20261222.Decisions.Entscheid;
+      Publikationsbezuege -- {0..*} Publikationsbezug;
+    END Originalzuordnung;
 
     CLASS Aufloesung =
       Status : MANDATORY (Aufgeloest, TeilweiseAufgeloest, Mehrdeutig, KeinTreffer, Offen);

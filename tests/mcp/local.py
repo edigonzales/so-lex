@@ -10,7 +10,7 @@ from pilot import pilot_rows
 server = Path(__file__).resolve().parents[2] / "mcp/build/install/mcp/bin/mcp"
 
 
-def check(process, pilot):
+def check(process, pilot, ger):
     ids = count(1)
 
     def request(method, **params):
@@ -32,21 +32,24 @@ def check(process, pilot):
             clientInfo={"name": "local-install", "version": "1"})
     request("notifications/initialized")
     tools = request("tools/list")["tools"]
-    assert {"search_rrb", "search_bgs"} <= {tool["name"] for tool in tools}, "Check SOLEX_INDEX_DIR"
+    assert {"search_decisions", "search_bgs"} <= {tool["name"] for tool in tools}, "Check SOLEX_INDEX_DIR"
 
+    if ger:
+        from ger import check_ger
+        check_ger(call)
     if pilot:
-        rows = pilot_rows(lambda **args: call("rrb_metadata", **args))
+        rows = pilot_rows(lambda **args: call("decision_metadata", collection="RRB", **args))
         print(f"OK: {len(rows)} RRB match tests/rrb.txt")
 
     number = "2024/460"
-    hit = call("search_rrb", rrb=number, query="Balsthal")["results"][0]
+    hit = call("search_decisions", rrb=number, query="Balsthal")["results"][0]
     assert hit["rrb"] == number
-    original = call("read_rrb", rrb=number, element_id=hit["matches"][0]["element_id"])
+    original = call("read_decision", rrb=number, element_id=hit["matches"][0]["element_id"])
     assert any("balsthal" in s["original"].lower() for s in original["sections"])
 
     version = call("get_version", bgs="711.1", as_of=hit["date"])["version_id"]
     assert call("search_bgs", version_id=version, query="Nutzungspläne")["results"]
-    refs = call("get_rrb_references", rrb=number)["references"]
+    refs = call("get_decision_references", rrb=number)["references"]
     ref, target = next((r, t) for r in refs for t in r["targets"]
                        if t.get("bgs") == "711.1" and t.get("version_id") == version and "element_id" in t)
     provision = call("read_provision", version_id=version, element_id=target["element_id"])
@@ -57,6 +60,7 @@ def check(process, pilot):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--pilot", action="store_true", help="Verify the exact set of 150 RRB")
+    parser.add_argument("--ger", action="store_true", help="Check 79 GER alongside the 150 RRB")
     args = parser.parse_args()
     with subprocess.Popen([server], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True) as process:
-        check(process, args.pilot)
+        check(process, args.pilot, args.ger)

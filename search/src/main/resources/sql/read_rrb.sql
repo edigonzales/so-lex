@@ -3,11 +3,11 @@ WITH input AS (
     SELECT CAST(:number AS text) AS number, CAST(:element_id AS uuid) AS id,
            coalesce(CAST(:full_context AS boolean),false) AS subtree
 ), nodes AS (
-    SELECT g.*, q.adresse AS url, q.sha256 AS digest, d.geschaeftsnummer AS rrb
-    FROM entscheid d JOIN fassung f ON f.objekt=d.entscheidstamm
+    SELECT g.*, q.adresse AS url, q.sha256 AS digest, d.decision_key AS rrb
+    FROM decision_lookup d JOIN fassung f ON f.objekt=d.entscheidstamm
     JOIN quelldokument q ON q.dokumentfassung=f.t_id AND q.rolle='Haupttext'
     JOIN gliederungselement g ON g.quelle=q.t_id
-    WHERE d.art='RRB' AND d.geschaeftsnummer=CAST(:rrb AS text)
+    WHERE d.decision_key=CAST(:rrb AS text)
 ), selection AS (
     SELECT count(*) AS n, min(g.pfad) AS path FROM nodes g CROSS JOIN input p
     WHERE (p.number IS NULL AND g.t_ili_tid=p.id) OR (p.id IS NULL AND g.nummer=p.number)

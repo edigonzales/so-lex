@@ -1,12 +1,13 @@
 # INTERLIS-Modell und Austausch
 
 Das [Fachmodell](../model/SO_AGI_Legal_20261222.ili) bildet Erlasse und
-Regierungsratsbeschlüsse über Informationsobjekt, Fassung und Quelldokument ab.
+Regierungsratsbeschlüsse sowie [GER-Publikationen](ger.md) über Informationsobjekt, Fassung und Quelldokument ab.
 Die Struktur hält den Originaltext und die Seitenzuordnung fest. Ein Zitat im
 RRB bleibt auch dann im Topic `Citations`, wenn sein Ziel noch unbekannt ist.
 
 | Dataset | Inhalt | Nachführung |
 |---|---|---|
+| `ger-2014-4` | Eine selbständige GER-Publikation | Vollständig ersetzen |
 | `rrb-2024-460` | Ein RRB samt Dokumenten und Zitaten | Vollständig ersetzen |
 | `bgs-711.1` | Ein Erlass mit allen Fassungen | Alle Fassungen gemeinsam ersetzen |
 | `kuerzelregister` | Erlassregeln und Departementskürzel | Versioniertes XTF explizit laden |
